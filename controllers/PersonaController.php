@@ -125,6 +125,7 @@ class PersonaController extends BaseController
 
         if (!$deleted) {
             $this->flash('warning', 'The persona could not be removed. Please try again.');
+            $this->redirect('index.php?r=persona/index');
 
             return;
         }

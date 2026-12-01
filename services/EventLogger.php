@@ -27,7 +27,7 @@ class EventLogger
         $this->events->log(
             $profileId,
             'date_advanced',
-            'Advanced the simulated date to ' . $details . '.',
+            $details,
             $simDate
         );
     }
