@@ -99,3 +99,63 @@ and `e()` escaping.
 - No email or password recovery.
 - No persona screens yet; M1 adds them.
 - No tax rules verified yet; M0 does not use any.
+
+## M1 — Personas, dashboard, timeline, simulated date
+
+### Before browser testing
+
+1. Complete the M0 setup steps above.
+2. Run the M1 seed (no schema change, so no full database re-import is required, but the personas must exist):
+
+```powershell
+& "C:\laragon\bin\postgresql\postgresql\bin\psql.exe" -U postgres -d gp_sim -f database/seed.sql
+```
+
+### Browser checks
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | Log in as a student | Dashboard loads and, with no persona yet, shows the info flash and redirects to the persona picker. |
+| 2 | Open `index.php?r=persona/index` | Shows the three persona cards (employee, freelancer, small business owner). |
+| 3 | Choose an employee persona | Creates one `taxpayer_profiles` row for the user, status `no_tin`, sim date from persona, timeline event `persona_selected`. Redirects to dashboard. |
+| 4 | Refresh the dashboard | No duplicate profile or timeline event. |
+| 5 | Open the dashboard | Shows persona, status, Practice TIN (not issued yet), simulated date, next verified deadline, rules verified date, timeline. |
+| 6 | Submit `index.php?r=sim/advance` with POST | Simulated date advances to the next verified deadline and a `date_advanced` event is logged; redirects to dashboard. |
+| 7 | Refresh the dashboard | No duplicate `date_advanced` event. |
+| 8 | Change persona (POST with confirm) | Old profile and timeline removed, new profile created with the new persona. |
+| 9 | Reset persona (POST with confirm) | Current profile and timeline removed; picker shown. |
+| 10 | Open a POST-only route with GET | 405 Method not allowed. |
+
+### Database checks
+
+```sql
+SELECT slug, name, taxpayer_type FROM personas ORDER BY id;
+```
+
+Expected: three rows (employee, freelancer, small business owner).
+
+```sql
+SELECT id, user_id, persona_id, practice_tin, status, tax_option, sim_date FROM taxpayer_profiles;
+```
+
+```sql
+SELECT profile_id, event_type, details, sim_date FROM persona_events ORDER BY id;
+```
+
+### Automated tests
+
+- `php tests/run_tests.php` covers `TaxRules`, `DeadlineCalculator`, and the validator.
+
+### What could not be tested in this environment
+
+- The PostgreSQL schema was already imported in M0; only the M1 seed is added now.
+- Browser checks could not be run from the agent environment.
+
+### Known limitations for this milestone
+
+- No CSRF tokens.
+- No rate limiting.
+- No email or password recovery.
+- Percentage tax deadline included in M1; the 8% option is outside M1.
+- No TIN application yet; status stays `no_tin`.
+- One profile per user with confirmed change/reset.

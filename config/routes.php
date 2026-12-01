@@ -17,4 +17,9 @@ return [
 
     'dashboard' => ['DashboardController', 'index', 'GET', 'student'],
     'admin/dashboard' => ['AdminController', 'index', 'GET', 'admin'],
+
+    'persona/index' => ['PersonaController', 'index', 'GET', 'student'],
+    'persona/select' => ['PersonaController', 'select', 'POST', 'student'],
+    'persona/reset' => ['PersonaController', 'reset', 'POST', 'student'],
+    'sim/advance' => ['DashboardController', 'advance', 'POST', 'student'],
 ];

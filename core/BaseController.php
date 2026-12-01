@@ -3,6 +3,7 @@
 require_once __DIR__ . '/Auth.php';
 require_once __DIR__ . '/Session.php';
 require_once __DIR__ . '/View.php';
+require_once __DIR__ . '/../models/TaxpayerProfileModel.php';
 
 // Shared behavior for every controller.
 abstract class BaseController
@@ -69,5 +70,27 @@ abstract class BaseController
             'message' => $message,
         ]);
         exit;
+    }
+
+    // Returns the logged-in student's profile with persona details, or null.
+    protected function currentProfile(): ?array
+    {
+        $userId = $this->auth->id();
+        if ($userId === null) {
+            return null;
+        }
+
+        $profiles = new TaxpayerProfileModel();
+        $profile = $profiles->findWithPersonaByUserId($userId);
+
+        if ($profile === null) {
+            $this->auth->setProfileId(null);
+
+            return null;
+        }
+
+        $this->auth->setProfileId((int) $profile['id']);
+
+        return $profile;
     }
 }

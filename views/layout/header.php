@@ -34,6 +34,10 @@
                             <a class="nav-link <?= $currentRoute === 'dashboard' ? 'active' : '' ?>"
                                href="index.php?r=dashboard">Dashboard</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $currentRoute === 'persona/index' ? 'active' : '' ?>"
+                               href="index.php?r=persona/index">Personas</a>
+                        </li>
                     <?php endif; ?>
                     <?php if ($user['role'] === 'admin'): ?>
                         <li class="nav-item">

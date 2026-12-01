@@ -8,7 +8,7 @@ in a timeline. Nothing is filed with the real BIR, and no real personal data is 
 
 ## Current milestone
 
-**M0 — Setup, core, auth, layout, schema** is implemented.
+**M1 — Personas, dashboard, timeline, simulated date** is implemented.
 
 Working now:
 
@@ -20,9 +20,23 @@ Working now:
 - PostgreSQL schema for the full planned data model
 - Local Bootstrap 5.3.3 assets
 - Initial test runner and M0 manual checklist
+- Persona picker with three preset personas (employee, freelancer, small business owner)
+- Dashboard with persona, status, Practice TIN, simulated date, next verified deadline, and event timeline
+- Simulated date fast-forward to the next verified BIR deadline, with transaction-safe timeline event
+- Verified BIR income-tax and percentage-tax deadline rules in `config/tax_rules.php` (source, effective date, verified date)
 
-Later milestones add personas, TIN applications, tax filing, payments, notices,
+Later milestones add TIN applications, tax filing, payments, notices,
 scenarios, quizzes, and admin tools.
+
+### Setup change after M0
+
+M1 added seed data only; no schema change is required. After pulling M1, run:
+
+```powershell
+& "C:\laragon\bin\postgresql\postgresql\bin\psql.exe" -U postgres -d gp_sim -f database/seed.sql
+```
+
+to add the three preset personas.
 
 ## Requirements
 
@@ -96,12 +110,12 @@ php tests\run_tests.php
 
 ```text
 index.php                  front controller
-config/                    app settings, routes, tax rules skeleton
+config/                    app settings, routes, tax rules
 core/                      Database, Router, Session, Auth, Validator, View,
                            BaseController, BaseModel, e()
 controllers/               one class per area
-models/                    all SQL, one class per table group
-services/                  business logic (added in later milestones)
+models/                    database access, one class per table group
+services/                  business logic (tax rules, deadline calculator, clock, events)
 views/                     layout, pages, and error pages
 assets/                    local CSS, JS, and Bootstrap
 database/                  schema.sql, seed.sql, create_admin.php
@@ -127,7 +141,7 @@ docs/                      PLAN.md, agent-log.md, TESTING.md
 - An admin resets student passwords; there is no self-service recovery.
 - Local use only.
 - No real BIR filing and no real personal data.
-- M0 has no persona or tax filing screens yet.
+- M1 has no TIN application or tax filing screens yet; the persona status stays `no_tin`.
 
 ## Documentation
 

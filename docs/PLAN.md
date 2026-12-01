@@ -7,7 +7,8 @@
 
 - `AGENTS.md` has been read in full.
 - M0 foundation is implemented: auth, roles, guarded routes, layout, schema, and docs.
-- Personas and later screens are not built yet.
+- M1 services, models, persona flow, dashboard, and simulated date are implemented; final M1 checks are in progress.
+- M2 TIN application screens are not built yet.
 - Git is local only; the M0 foundation is committed on `master`.
 - PHP 8.2.12 is on PATH; `pdo_pgsql` and `pgsql` are enabled.
 - `psql` is not on PATH, but exists at `C:\laragon\bin\postgresql\postgresql\bin\psql.exe`.
@@ -19,7 +20,7 @@
 | Milestone | Status |
 |---|---|
 | M0 — Setup, core, auth, layout, schema | **Implemented — pending approval** |
-| M1 — Personas, dashboard, timeline, simulated date | Planned |
+| M1 — Personas, dashboard, timeline, simulated date | **Implemented — pending approval** |
 | M2 — TIN application CRUD, checklist, approval | Planned |
 | M3 — Employee income tax | Planned |
 | M4 — Freelancer tax | Planned |

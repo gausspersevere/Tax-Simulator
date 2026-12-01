@@ -62,3 +62,36 @@
 ### Rules verified
 
 - None in M0. `config/tax_rules.php` contains metadata only and `verified_on` is null.
+
+## 2026-12-01 — M1 personas, dashboard, timeline, simulated date
+
+### Decisions
+
+- Added the M1 service layer: `TaxRules`, `DeadlineCalculator`, `EventLogger`, `SimClock`.
+- `DeadlineCalculator` returns all deadlines that share the earliest due date after the simulated date.
+- Annual income tax deadlines: BIR Form 1700 (employee) or 1701/1701A (freelancer / sole proprietor), due April 15 of the following year
+  (NIRC Section 51(C)(1); BIR Form 1700/1701 instructions).
+- Quarterly income tax deadlines (BIR Form 1701Q): Q1 May 15, Q2 August 15, Q3 November 15, after the TRAIN amendment
+  (NIRC Section 74; BIR 2026 Tax Calendar).
+- Percentage tax (BIR Form 2551Q) included in M1 at the user's request: due within 25 days after each quarter end
+  (NIRC Section 128; BIR 2026 Tax Calendar). Q4 due January 25 of the following year. Applies to non-VAT taxpayers
+  using graduated rates; the 8% option is outside M1.
+- The 2026 annual return for calendar year 2025 was moved to May 15, 2026 (RMC 30-2026 and 39-2026); M1 starts at tax year
+  2026 and does not simulate a 2025 return, so the first annual deadline used is April 15, 2027.
+
+### Problems and fixes
+
+- The first version of `DeadlineCalculator` iterated flat quarter keys; fixed to read the `quarters` sub-array.
+- The first version generated quarterly deadlines for all taxpayer types; fixed to only generate for self-employed types.
+- One test expectation was corrected: the Q2 percentage tax test used a simulated date after the deadline.
+
+### Verification run
+
+- `php -l` passed on all changed files.
+- `php tests/run_tests.php` passed: 39 passed, 0 failed.
+
+### Rules verified
+
+- Annual income tax: April 15 of the following year — NIRC Section 51(C)(1), BIR 2026 Tax Calendar, BIR Form 1700/1701, verified 2026-12-01.
+- Quarterly income tax (1701Q): May 15, August 15, November 15 — NIRC Section 74 as amended by TRAIN, BIR 2026 Tax Calendar, verified 2026-12-01.
+- Percentage tax (2551Q): within 25 days after each quarter end — NIRC Section 128, BIR 2026 Tax Calendar, verified 2026-12-01.
