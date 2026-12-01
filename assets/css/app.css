@@ -1,0 +1,74 @@
+:root {
+    --app-ink: #1f2937;
+    --app-deep: #123b3a;
+    --app-teal: #0f766e;
+    --app-mint: #d9f3ee;
+    --app-sand: #f7f3e8;
+}
+
+body {
+    background-color: #f4f7f6;
+    color: var(--app-ink);
+}
+
+.practice-banner {
+    background-color: #fef3c7;
+    border-bottom: 1px solid #f2d38b;
+    color: #7c2d12;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.app-navbar {
+    background-color: var(--app-deep);
+    border-bottom: 3px solid var(--app-teal);
+}
+
+.app-navbar .navbar-brand {
+    letter-spacing: 0.02em;
+}
+
+.hero {
+    background: linear-gradient(135deg, var(--app-deep), var(--app-teal));
+    color: #ffffff;
+}
+
+.hero .lead {
+    color: #e7fffb;
+}
+
+.card {
+    border: 1px solid #e2e8e6;
+    border-radius: 0.8rem;
+}
+
+.card .card-body h2,
+.card .card-body h3 {
+    color: var(--app-deep);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--app-teal);
+    --bs-btn-border-color: var(--app-teal);
+    --bs-btn-hover-bg: #0b5f59;
+    --bs-btn-hover-border-color: #0b5f59;
+    --bs-btn-active-bg: #0a544f;
+    --bs-btn-active-border-color: #0a544f;
+}
+
+.app-footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8e6;
+    color: #5b6b68;
+}
+
+.form-text {
+    color: #64748b;
+}
+
+@media (max-width: 575.98px) {
+    .practice-banner {
+        font-size: 0.8rem;
+    }
+}

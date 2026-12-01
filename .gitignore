@@ -1,0 +1,12 @@
+# Local configuration with database credentials
+config/config.local.php
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# IDE and OS files
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini
