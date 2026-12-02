@@ -9,7 +9,7 @@ if (is_file(__DIR__ . '/config.local.php')) {
 }
 
 if (!defined('APP_NAME')) {
-    define('APP_NAME', 'Buwis Lab');
+    define('APP_NAME', 'Tax ng Ina Mo');
 }
 
 if (!defined('APP_TAGLINE')) {
