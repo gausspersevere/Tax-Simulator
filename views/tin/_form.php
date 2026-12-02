@@ -14,45 +14,40 @@ $buttonLabel = $applicationId === null ? 'Save draft' : 'Save changes';
     </div>
 <?php endif; ?>
 
+<div class="alert alert-warning small">
+    <strong>Practice form.</strong> This is a guided version of <?= e($form['source_label']) ?>.
+    It is not an official BIR form. Use only fictional details.
+</div>
+
 <form method="post" action="<?= e($formAction) ?>">
     <?php if ($applicationId !== null): ?>
         <input type="hidden" name="application_id" value="<?= e($applicationId) ?>">
     <?php endif; ?>
 
-    <div class="mb-3">
-        <label class="form-label" for="full_name">Full name</label>
-        <input class="form-control <?= isset($errors['full_name']) ? 'is-invalid' : '' ?>"
-               id="full_name" name="full_name" type="text" maxlength="150"
-               value="<?= e($old['full_name']) ?>" required>
-        <?php if (isset($errors['full_name'])): ?>
-            <div class="invalid-feedback"><?= e($errors['full_name']) ?></div>
-        <?php endif; ?>
-    </div>
+    <?php foreach ($sections as $section): ?>
+        <section class="mb-4">
+            <h2 class="h5 mb-0"><?= e($section['part']) ?> — <?= e($section['title']) ?></h2>
+            <p class="small text-secondary mb-2"><?= e($section['items']) ?></p>
 
-    <div class="mb-3">
-        <label class="form-label" for="address">Address</label>
-        <textarea class="form-control <?= isset($errors['address']) ? 'is-invalid' : '' ?>"
-                  id="address" name="address" rows="3" maxlength="500" required><?= e($old['address']) ?></textarea>
-        <?php if (isset($errors['address'])): ?>
-            <div class="invalid-feedback"><?= e($errors['address']) ?></div>
-        <?php endif; ?>
-    </div>
-
-    <?php if ($applicationType === 'self_employed'): ?>
-        <div class="mb-3">
-            <label class="form-label" for="business_name">Business name <span class="text-secondary">(if any)</span></label>
-            <input class="form-control <?= isset($errors['business_name']) ? 'is-invalid' : '' ?>"
-                   id="business_name" name="business_name" type="text" maxlength="150"
-                   value="<?= e($old['business_name']) ?>">
-            <?php if (isset($errors['business_name'])): ?>
-                <div class="invalid-feedback"><?= e($errors['business_name']) ?></div>
+            <?php if (!empty($section['note'])): ?>
+                <p class="small text-secondary"><?= e($section['note']) ?></p>
             <?php endif; ?>
-        </div>
-    <?php endif; ?>
+
+            <div class="row g-3">
+                <?php foreach ($section['fields'] as $key => $field): ?>
+                    <?php
+                    $value = (string) ($values[$key] ?? '');
+                    $error = $errors[$key] ?? null;
+                    require __DIR__ . '/_field.php';
+                    ?>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endforeach; ?>
 
     <hr>
 
-    <h2 class="h5 mb-2">Document checklist</h2>
+    <h2 class="h5 mb-2">Attachments</h2>
     <p class="small text-secondary">
         Tick the documents you are including. You can save a draft with missing items,
         but all required items must be checked before you submit.
@@ -69,8 +64,6 @@ $buttonLabel = $applicationId === null ? 'Save draft' : 'Save changes';
                 <?php else: ?>
                     <span class="badge text-bg-light">If applicable</span>
                 <?php endif; ?>
-                <span class="badge rounded-pill text-bg-light" data-bs-toggle="tooltip"
-                      title="<?= e($requirement['hint']) ?>">?</span>
                 <span class="d-block small text-secondary"><?= e($requirement['hint']) ?></span>
             </label>
         </div>

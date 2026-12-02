@@ -174,8 +174,6 @@ SELECT profile_id, event_type, details, sim_date FROM persona_events ORDER BY id
 php tests\run_tests.php
 ```
 
-Expected: 60 passed, 0 failed.
-
 ### Browser checks
 
 Use two students, `student_a` and `student_b`, each with a persona.
@@ -201,7 +199,7 @@ Use two students, `student_a` and `student_b`, each with a persona.
 | 17 | Open `index.php?r=tin/store`, `tin/update`, `tin/delete`, or `tin/submit` with GET | 405 Method not allowed. |
 | 18 | Open any TIN route while logged out | Redirected to login. |
 | 19 | Log in as admin and open `index.php?r=tin/index` | 403 Forbidden. |
-| 20 | Check the TIN page source | The practice-only banner appears; all typed values are escaped; no email field appears. |
+| 20 | Check the TIN page source | The practice-only banner appears; all typed values are escaped. (M2.5 adds a clearly labeled fictional email field to the practice form; it is not an account email.) |
 
 ### Database checks
 
@@ -277,6 +275,111 @@ Expected event types for a full M2 run:
 - The real registration timing is shown (10 days for employees, before business
   commencement for self-employed), but M2 does not reject late applications because
   the persona has no employment date or business-start date.
-- The form stores the applicant name, address, business name, and checklist only; it
-  does not reproduce every field of BIR Forms 1901/1902.
+- The application stores the applicant name, address, business name, checklist, and
+  the JSONB `form_data` answers from the guided practice form; BIR-only items are
+  labelled and not simulated. (M2.5 adds the guided form.)
 - No tax filing yet; status remains `tin_registered` after M2.
+
+## M2.5 — Guided BIR Form 1901/1902 practice form
+
+### Before browser testing
+
+1. Complete the M0–M2 setup above.
+2. Add the new column to an existing database (keeps accounts and drafts):
+
+```powershell
+php database/upgrade_m2_5.php
+```
+
+Expected: `Upgrade complete: tin_applications.form_data is ready.`
+
+3. Run the automated checks:
+
+```powershell
+php tests\run_tests.php
+```
+
+Expected: 79 passed, 0 failed.
+
+### Browser checks
+
+Use an employee student (Maya Santos) and a self-employed student (Paolo Reyes or Liza Cruz).
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | Open `index.php?r=tin/create` as the employee | Form 1902 shows Parts I–IV: taxpayer information, spouse, multiple employments, employer information. Name and address are prefilled from the persona, and only fictional details are requested. |
+| 2 | Scroll to the bottom of the form | The attachments checklist still appears. Required documents are marked, and the practice email field is clearly labeled “(fictional)”. |
+| 3 | Clear the last name and save | Friendly “Last name is required” error; the typed values stay on the page; no draft is created. |
+| 4 | Set civil status to Married, leave the spouse fields empty, and save | Errors for spouse name and spouse employment status. |
+| 5 | Set civil status to Single, enter a complete form, and save | Draft saved; the application page lists all answered sections with readable option labels and dates (for example “Female” and “12 April 1996”). |
+| 6 | Edit the draft, change the ZIP code to `ABC`, and save | ZIP code error; nothing is saved. Correct it and save again. |
+| 7 | Refresh the application page after saving | No duplicate application or timeline event. |
+| 8 | Submit with a required checklist item unchecked | Warning lists the missing document; no Practice TIN; the application stays Draft. |
+| 9 | Check all required documents and submit | Application becomes Approved and a fake `SIM-###-###-###` TIN is shown; the profile status becomes `tin_registered`. |
+| 10 | Log in as a freelancer or business owner and open `index.php?r=tin/create` | Form 1901 shows Parts I–V: taxpayer information, taxpayer classification, spouse, authorized representative, and business information. |
+| 11 | Check the prefilled 1901 values | Taxpayer type matches the persona (single proprietorship for the business owner, professional for the freelancer), the gross-sales bracket is computed from the persona income, and the 8% option defaults to the persona setting. |
+| 12 | Choose “Yes” for a representative but leave the representative name empty | Representative name error. |
+| 13 | Open an older draft created before M2.5 | The application page explains that the draft predates the form simulator; Edit draft opens with the legacy name and address prefilled. |
+| 14 | As `student_b`, create a form and note its id. As `student_a`, open `tin/show`, `tin/edit`, `tin/update`, `tin/delete`, or `tin/submit` with that id | 404 or blocked; `student_b` data does not change. |
+| 15 | Open `tin/store`, `tin/update`, `tin/delete`, or `tin/submit` with GET | 405 Method not allowed. |
+| 16 | Check the page source | No BIR logo is used; “Practice form” and the practice-only banner are visible; all values are escaped. |
+
+### Database checks
+
+```sql
+SELECT id, form_type, status,
+       jsonb_typeof(form_data) AS form_type,
+       (SELECT count(*) FROM jsonb_object_keys(form_data)) AS answer_count,
+       form_data->>'last_name' AS last_name,
+       form_data->>'zip_code' AS zip_code
+FROM tin_applications
+ORDER BY id;
+```
+
+Expected:
+
+- `form_data` is a JSON object.
+- A completed 1902 application has 42 answer keys; a completed 1901 application has 48.
+- Editing the draft changes the values inside `form_data`.
+- Older drafts have an empty object `{}` until they are edited and saved.
+
+```sql
+SELECT id, profile_id, status, issued_tin
+FROM tin_applications
+ORDER BY id;
+```
+
+Expected: approval and TIN issuance behave exactly as in M2.
+
+### Automated tests
+
+`php tests/run_tests.php` adds checks for:
+
+- Form 1902 has four sections and Form 1901 has five.
+- Persona defaults: taxpayer type, business name, 8% option, and the micro/small/medium/large gross-sales bracket.
+- A complete 1902 form passes; a missing last name, a married applicant without spouse details, a bad ZIP code, and a bad email address are rejected.
+- A complete 1901 form passes; the business address ZIP code is validated.
+- Option keys and dates are displayed as readable labels.
+- The validator supports friendly labels and email format.
+
+### What could not be tested in this environment
+
+- Apache was stopped during this session, so the HTTP form submission and browser checklist
+  above could not be run. The service and database path was tested directly instead:
+  a temporary student was created, a form was validated, an incomplete draft was blocked
+  on submit, a complete draft was approved with a `SIM-` TIN, `form_data` stored 42 keys,
+  the profile became `tin_registered`, and the temporary account was deleted.
+- Visual layout (Bootstrap rows, radio spacing) was not checked in a browser.
+- The existing draft id 1 for `student_a` still has an empty `form_data`; open it and choose
+  Edit draft to test the legacy path.
+
+### Known limitations for this milestone
+
+- The practice form covers the core registration fields. BIR-filled items, signatures,
+  invoice tables, facility details, incentives, the 0605 payment order, multiple-employer
+  rows, representative items 31-33, landline/fax contact types, and mixed-income, estate,
+  trust, and alien taxpayer types are shown as notes or left out.
+- There is no printable practice copy.
+- The email and mobile fields are practice-form data only. Nothing is sent, and the app
+  still has no account email, verification, or password recovery.
+- No CSRF tokens; ownership and POST-only checks are the protections being tested.

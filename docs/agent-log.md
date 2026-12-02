@@ -131,4 +131,68 @@
 - `php tests/run_tests.php` passed: 60 passed, 0 failed (M1's 39 plus 21 M2 checks).
 - Rendered `tin/index`, `tin/create`, `tin/edit`, and `tin/show` through PHP CLI with sample data; no PHP warnings or notices.
 - Could not run Apache or browser checks, and could not execute the SQL against PostgreSQL because the server refused the connection.
+
+## 2026-12-02 — M2.5 guided BIR Form 1901/1902 practice form
+
+### Decisions
+
+- Added a guided, on-screen practice version of BIR Forms 1901 and 1902 instead of a
+  multi-request wizard. One page with section cards; answers save to
+  `tin_applications.form_data` (JSONB).
+- Form definitions live in `config/tax_rules.php` under `tin_registration.forms`
+  (`1902` and `1901`) with labels, types, options, rules, defaults, source URLs, and
+  `not_simulated` notes.
+- The validator now accepts optional friendly labels per field and a new `email` rule;
+  conditional fields use `required_when`.
+- Form 1902 covers Part I taxpayer, Part II spouse, Part III multiple employers, Part IV
+  employer. Form 1901 covers Part I taxpayer, Part II classification, Part III spouse,
+  Part IV representative, Part V business.
+- Business address (Form 1901 item 17) and foreign address (item 18) were added as
+  practice fields; the address block is simplified to five inputs per address.
+- Submit-time completeness check: the saved `form_data` must pass the form validation
+  before `TinApplicationProcess::submit()` approves; a missing item gives a friendly
+  message and keeps the draft.
+- Old drafts keep working via `TinForm::legacyValues()` from the stored name/address.
+
+### Field decisions from the official October 2025 ENCS forms
+
+- Form 1902 item ranges: Part I items 5-22, Part II items 23-27, Part III item 28,
+  Part IV items 30-38; BIR-filled items 1-4, 17, 37; fixed items 18-20; declaration items
+  29 and 38 not simulated; employer RDO item 32 and employer contact type left out.
+- Form 1901 item ranges: Part I items 6-23, Part II item 24, Part III items 25-29, Part
+  IV items 30-34, Part V items 35-38; BIR-filled items 2-5, 19-20, 40; signature item 46
+  not simulated; invoice tables (Part VIII), facilities (Part VI), incentives/accreditation
+  (Part V items 37-38), multiple employers (Part IX), and the 0605 payment order (Part X) not
+  simulated; representative items 31-33 and landline/fax contact types left out.
+
+### Problems and fixes
+
+- The first form definition draft grouped items too loosely; item numbers were corrected
+  against the official text after re-reading the extracted PDF pages.
+- The 1901 `not_simulated` note was corrected: Form 1901 item 1 (registering office) is a
+  taxpayer choice, not BIR-filled, so the BIR-filled range starts at item 2.
+- The practice email field is required by the real forms and validated with the new
+  `email` rule, but it stays clearly labeled "(fictional)" and is never sent anywhere.
+
+### Verification run
+
+- `php -l` passed on every changed PHP file.
+- `php tests/run_tests.php` passed: 79 passed, 0 failed (60 M2 checks plus the new M2.5
+  checks: form sections, persona defaults, complete forms, conditions, labels, email, dates).
+- Rendered the Form 1901 create and legacy show views through PHP CLI with sample data; no
+  PHP warnings or notices.
+- Ran the full create -> validate -> block -> update -> approve -> store -> read -> cleanup
+  database path with a temporary student; incomplete draft was blocked on submit, complete
+  draft was approved with a `SIM-` TIN, `form_data` stored the answers, profile became
+  `tin_registered`, and the temporary account was deleted.
+- The ALTER for `tin_applications.form_data` was applied through
+  `php database/upgrade_m2_5.php`; the column was confirmed as `jsonb` with default `{}`.
+- Apache was stopped during this session, so the HTTP form flow and browser checklist were
+  not run. Steps are documented in `docs/TESTING.md`.
+
+### Open questions
+
+- Should the business address block be required for every self-employed person, or left
+  optional when working from home? Current decision: required, with a hint to use the
+  residence address.
 - Manual database and browser steps are in `docs/TESTING.md`.

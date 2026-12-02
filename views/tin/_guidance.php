@@ -7,6 +7,7 @@
         <p class="small text-secondary"><?= e($typeRules['fee_note']) ?></p>
         <p class="small mb-0">
             Saving a draft does not send anything to the BIR. You can edit the draft until you submit it.
+            Use fictional details only.
         </p>
     </div>
 </div>

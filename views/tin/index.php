@@ -42,7 +42,8 @@ $hasTin = !empty($profile['practice_tin']);
             <div>
                 <h2 class="h5 mb-1">No TIN application yet</h2>
                 <p class="text-secondary mb-0">
-                    Start a draft, complete the document checklist, and submit it for simulated approval.
+                    Fill out the guided Form 1901/1902 practice form, complete the checklist,
+                    and submit it for simulated approval.
                 </p>
             </div>
             <a class="btn btn-primary" href="index.php?r=tin/create">Start TIN application</a>

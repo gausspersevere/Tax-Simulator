@@ -1,6 +1,6 @@
 # Practice Tax Simulator — Full Project Plan
 
-**Status:** M2 implemented, pending approval.
+**Status:** M2.5 implemented, pending approval.
 **Last updated:** 2026-12-02
 
 ## 1. Current state
@@ -10,6 +10,7 @@
 - M1 services, models, persona flow, dashboard, and simulated date are implemented.
 - M2 TIN application CRUD, checklist, simulated approval, and Practice TIN issuance are implemented.
 - M2 uses the existing `tin_applications`, `taxpayer_profiles`, and `persona_events` tables. No schema change is required.
+- M2.5 adds one column, `tin_applications.form_data` (JSONB) for the guided practice form answers. Existing drafts keep working; run `database/upgrade_m2_5.php` on an existing database.
 - Git is local only; the latest milestone is committed on `master` after final checks.
 - PHP 8.2.12 is on PATH; `pdo_pgsql` and `pgsql` are enabled.
 - `psql` is not on PATH, but exists at `C:\laragon\bin\postgresql\postgresql\bin\psql.exe`.
@@ -23,6 +24,7 @@
 | M0 — Setup, core, auth, layout, schema | **Implemented** |
 | M1 — Personas, dashboard, timeline, simulated date | **Implemented** |
 | M2 — TIN application CRUD, checklist, approval | **Implemented — pending approval** |
+| M2.5 — Guided BIR Form 1901/1902 practice form | **Implemented — pending approval** |
 | M3 — Employee income tax | Planned |
 | M4 — Freelancer tax | Planned |
 | M5 — Payments, penalties, notices | Planned |
@@ -234,6 +236,24 @@ I will not use any rate, bracket, deadline, penalty percentage, or form requirem
 **Risks:** current forms/requirements may have changed under EOPT; checklist simplification; auto-approval realism; TIN uniqueness retry.
 
 **Status (2026-12-02):** Implemented. Employees use BIR Form 1902; freelancers and business owners use BIR Form 1901. A draft can be edited or deleted, and a complete draft is approved immediately with a fake `SIM-` Practice TIN. The self-employed PHP 30 loose DST and the employee no-fee rule are shown but not collected. No schema change was needed.
+
+### M2.5 — Guided BIR Form 1901/1902 practice form
+
+**Goal:** Turn the plain TIN application form into a fuller on-screen practice-form simulator based on the official BIR Forms 1901 and 1902 (October 2025 ENCS).
+
+**Build:** `services/TinForm.php` loads the form definitions from `config/tax_rules.php`; controls sections, fields, defaults, validation, saved answers, derived name/address, and sales brackets. `TinController` uses the practice form for create/edit/store/update; `TinApplicationProcess::submit()` requires a complete form before approval; `TinApplicationModel` saves `form_data` JSONB.
+
+**Tables:** `tin_applications.form_data` added via `database/schema.sql` and the additive `database/upgrade_m2_5.sql` / `database/upgrade_m2_5.php`.
+
+**Routes:** unchanged (all under the existing TIN routes).
+
+**How to check:** `php tests/run_tests.php`; browser checklist in `docs/TESTING.md`; upgrade the database once with `php database/upgrade_m2_5.php`.
+
+**Tests:** Form 1902 has four sections and 42 answer fields; Form 1901 has five sections and 48 answer fields; complete forms pass; conditional spouse and representative rules; friendly labels, email format, dates and options as readable labels.
+
+**Risks:** BIR-only items, signatures, invoice tables, facilities, incentives, multiple employers, payment order are not simulated; the practice form is not a real filing.
+
+**Status (2026-12-02):** Implemented. The guided practice form shows the official field labels, item ranges, and not-simulated notes for the chosen BIR form; the submit-time completeness check uses the saved `form_data`; old drafts fall back to the legacy name/address values.
 
 ### M3 — Employee income tax
 

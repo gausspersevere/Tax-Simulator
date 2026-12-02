@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../core/Validator.php';
 require_once __DIR__ . '/../core/helpers.php';
 require_once __DIR__ . '/../services/TaxRules.php';
+require_once __DIR__ . '/../services/TinForm.php';
 require_once __DIR__ . '/../services/DeadlineCalculator.php';
 require_once __DIR__ . '/../services/TinGenerator.php';
 require_once __DIR__ . '/../services/FilingProcess.php';
@@ -229,5 +230,121 @@ $missing = TinApplicationProcess::missingRequirements([
 ], $selfRequirements);
 $test->assertEquals(1, count($missing), 'A missing self-employed invoice sample is found.');
 $test->assertEquals('Final clear sample of own invoices, or BIR Printed Invoices', $missing[0], 'The missing self-employed document label is returned.');
+
+$forms = new TinForm($taxRules);
+$test->assertEquals(4, count($forms->sections('1902')), 'Form 1902 has four practice sections.');
+$test->assertEquals(5, count($forms->sections('1901')), 'Form 1901 has five practice sections.');
+
+$mayaProfile = [
+    'persona_name' => 'Maya Santos',
+    'persona_address' => 'Fictional address, Quezon City',
+    'taxpayer_type' => 'employee',
+    'business_name' => null,
+    'default_tax_option' => null,
+    'annual_gross_income' => '480000',
+];
+$lizaProfile = [
+    'persona_name' => 'Liza Cruz',
+    'persona_address' => 'Fictional address, Pasig City',
+    'taxpayer_type' => 'business_owner',
+    'business_name' => "Liza's Little Bakery",
+    'default_tax_option' => 'graduated',
+    'annual_gross_income' => '900000',
+];
+
+$lizaValues = $forms->defaults('1901', $lizaProfile);
+$test->assertEquals('single_proprietorship', $lizaValues['taxpayer_type'], 'A business owner starts as a single proprietorship.');
+$test->assertEquals('micro', $lizaValues['gross_sales_bracket'], 'PHP 900,000 annual gross sales is the micro bracket.');
+$test->assertEquals('no', $lizaValues['eight_percent_option'], 'A graduated persona defaults to No on the 8% option.');
+$test->assertEquals("Liza's Little Bakery", $lizaValues['business_name'], 'The persona business name prefills Form 1901.');
+$test->assertEquals('Liza Cruz', $forms->fullName($lizaValues), 'The form builds a readable full name.');
+
+$complete1901 = $lizaValues;
+$complete1901['gender'] = 'female';
+$complete1901['civil_status'] = 'single';
+$complete1901['birth_date'] = '1988-06-15';
+$complete1901['birth_place'] = 'Pasig City';
+$complete1901['barangay'] = 'Barangay Example';
+$complete1901['city'] = 'Pasig City';
+$complete1901['province'] = 'Metro Manila';
+$complete1901['zip_code'] = '1180';
+$complete1901['business_street_address'] = 'Sample Street';
+$complete1901['business_barangay'] = 'Barangay Example';
+$complete1901['business_city'] = 'Pasig City';
+$complete1901['business_province'] = 'Metro Manila';
+$complete1901['business_zip_code'] = '1180';
+$complete1901['id_type'] = 'philid';
+$complete1901['id_number'] = 'SIM-1000-1000-1000';
+$complete1901['email_address'] = 'liza@example.test';
+$complete1901['industry'] = 'Retail bakery';
+
+$check1901 = $forms->validate('1901', $complete1901);
+$test->assertEquals(0, count($check1901['errors']), 'A complete Form 1901 practice form passes validation.');
+
+$badBusinessZip = $complete1901;
+$badBusinessZip['business_zip_code'] = 'AB';
+$check = $forms->validate('1901', $badBusinessZip);
+$test->assertTrue(isset($check['errors']['business_zip_code']), 'The business address ZIP code is validated.');
+
+$employeeValues = array_merge($forms->defaults('1902', $mayaProfile), [
+    'gender' => 'female',
+    'civil_status' => 'single',
+    'birth_date' => '1996-04-12',
+    'birth_place' => 'Quezon City',
+    'barangay' => 'Barangay Example',
+    'city' => 'Quezon City',
+    'province' => 'Metro Manila',
+    'zip_code' => '1100',
+    'id_type' => 'philid',
+    'id_number' => 'SIM-0000-0000-0000',
+    'email_address' => 'maya@example.test',
+    'employer_name' => 'Example Contact Center',
+    'hire_date' => '2026-01-05',
+]);
+
+$check = $forms->validate('1902', $employeeValues);
+$test->assertEquals(0, count($check['errors']), 'A complete Form 1902 practice form passes validation.');
+
+$incomplete = $employeeValues;
+$incomplete['last_name'] = '';
+$check = $forms->validate('1902', $incomplete);
+$test->assertEquals('Last name is required.', $check['errors']['last_name'] ?? '', 'A missing last name is reported with the form label.');
+
+$married = $employeeValues;
+$married['civil_status'] = 'married';
+$check = $forms->validate('1902', $married);
+$test->assertTrue(isset($check['errors']['spouse_name']), 'A married employee must name the spouse.');
+$test->assertTrue(isset($check['errors']['spouse_employment']), 'A married employee must give the spouse employment status.');
+
+$badZip = $employeeValues;
+$badZip['zip_code'] = 'ABC';
+$check = $forms->validate('1902', $badZip);
+$test->assertTrue(isset($check['errors']['zip_code']), 'A non-numeric ZIP code is rejected.');
+
+$badEmail = $employeeValues;
+$badEmail['email_address'] = 'not-an-email';
+$check = $forms->validate('1902', $badEmail);
+$test->assertTrue(isset($check['errors']['email_address']), 'An invalid practice email is rejected.');
+
+$sections = $forms->answers('1902', $employeeValues);
+$genderLabel = '';
+$birthLabel = '';
+foreach ($sections[0]['rows'] as $row) {
+    if ($row['label'] === 'Gender') {
+        $genderLabel = $row['value'];
+    }
+    if ($row['label'] === 'Date of birth') {
+        $birthLabel = $row['value'];
+    }
+}
+$test->assertEquals('Female', $genderLabel, 'Saved option keys are shown as readable labels.');
+$test->assertEquals('12 April 1996', $birthLabel, 'Saved dates are shown in a readable format.');
+
+$validator = new Validator();
+$validator->check(['contact' => ''], ['contact' => 'required'], ['contact' => 'Practice email']);
+$test->assertEquals('Practice email is required.', $validator->errors()['contact'] ?? '', 'The validator can use a friendly field label.');
+
+$validator->check(['contact' => 'not-an-email'], ['contact' => 'email'], ['contact' => 'Practice email']);
+$test->assertEquals('Practice email must be a valid email address.', $validator->errors()['contact'] ?? '', 'The validator checks email format.');
 
 exit($test->summary());

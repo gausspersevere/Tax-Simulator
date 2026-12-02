@@ -4,10 +4,13 @@
 class Validator
 {
     private array $errors = [];
+    private array $labels = [];
 
-    public function check(array $data, array $rules): bool
+    // Optional labels let a form use the same names the page shows.
+    public function check(array $data, array $rules, array $labels = []): bool
     {
         $this->errors = [];
+        $this->labels = $labels;
 
         foreach ($rules as $field => $ruleString) {
             $value = $data[$field] ?? null;
@@ -58,6 +61,13 @@ class Validator
         if ($rule === 'numeric') {
             if (!is_numeric($value)) {
                 $this->addError($field, $this->label($field) . ' must be a number.');
+            }
+            return;
+        }
+
+        if ($rule === 'email') {
+            if (filter_var((string) $value, FILTER_VALIDATE_EMAIL) === false) {
+                $this->addError($field, $this->label($field) . ' must be a valid email address.');
             }
             return;
         }
@@ -132,6 +142,10 @@ class Validator
 
     private function label(string $field): string
     {
+        if (isset($this->labels[$field])) {
+            return (string) $this->labels[$field];
+        }
+
         return ucfirst(str_replace('_', ' ', $field));
     }
 }

@@ -19,11 +19,12 @@ Working now:
 - Shared layout with the practice-only banner and flash messages
 - PostgreSQL schema for the full planned data model
 - Local Bootstrap 5.3.3 assets
-- Test runner with M0–M2 checks
+- Test runner with M0-M2.5 checks
 - Persona picker with three preset personas (employee, freelancer, small business owner)
 - Dashboard with persona, status, Practice TIN, simulated date, next verified deadline, and event timeline
 - Simulated date fast-forward to the next verified BIR deadline, with transaction-safe timeline event
 - TIN application drafts for employees (BIR Form 1902) and self-employed personas (BIR Form 1901)
+- Guided practice version of Form 1902 (Parts I–IV) and Form 1901 (Parts I–V), with the official field labels and BIR-only items marked as not simulated
 - Requirements checklist with required and optional documents, tooltips, and friendly validation
 - Draft edit and delete, with approved applications locked
 - Simulated approval that issues a fake `SIM-` Practice TIN, updates the profile, and logs timeline events
@@ -31,11 +32,16 @@ Working now:
 
 Later milestones add tax filing, payments, notices, scenarios, quizzes, and admin tools.
 
-### Setup change after M1
+### Setup change after M2
 
-M2 uses the existing `tin_applications` table and adds no schema change. If you already
-imported the M0 schema and M1 seed, no database action is needed. For a fresh setup,
-run `database/schema.sql` and then `database/seed.sql` as described below.
+M2.5 adds one column, `tin_applications.form_data`, for the Form 1901/1902 answers.
+If you already have a database, run this once instead of re-importing:
+
+```powershell
+php database/upgrade_m2_5.php
+```
+
+For a fresh setup, `database/schema.sql` already includes the column.
 
 ## Requirements
 

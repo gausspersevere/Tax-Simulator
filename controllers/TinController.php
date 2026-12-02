@@ -1,11 +1,11 @@
 <?php
 
 require_once __DIR__ . '/../core/BaseController.php';
-require_once __DIR__ . '/../core/Validator.php';
 require_once __DIR__ . '/../models/TinApplicationModel.php';
 require_once __DIR__ . '/../models/TaxpayerProfileModel.php';
 require_once __DIR__ . '/../models/PersonaEventModel.php';
 require_once __DIR__ . '/../services/TaxRules.php';
+require_once __DIR__ . '/../services/TinForm.php';
 require_once __DIR__ . '/../services/TinGenerator.php';
 require_once __DIR__ . '/../services/EventLogger.php';
 require_once __DIR__ . '/../services/FilingProcess.php';
@@ -17,6 +17,7 @@ class TinController extends BaseController
     private TinApplicationModel $applications;
     private TaxpayerProfileModel $profiles;
     private TaxRules $taxRules;
+    private TinForm $forms;
     private TinApplicationProcess $process;
 
     public function __construct(Auth $auth, Session $session)
@@ -26,6 +27,7 @@ class TinController extends BaseController
         $this->applications = new TinApplicationModel();
         $this->profiles = new TaxpayerProfileModel();
         $this->taxRules = new TaxRules();
+        $this->forms = new TinForm($this->taxRules);
 
         $events = new EventLogger(new PersonaEventModel());
         $generator = new TinGenerator($this->profiles);
@@ -92,14 +94,20 @@ class TinController extends BaseController
 
         $applicationType = TinApplicationProcess::applicationTypeFor($profile['taxpayer_type']);
         $typeRules = $this->process->typeRules($applicationType);
+        $formType = (string) $typeRules['form_type'];
+        $values = $this->forms->defaults($formType, $profile);
 
-        $old = [
-            'full_name' => $profile['persona_name'],
-            'address' => $profile['persona_address'],
-            'business_name' => $applicationType === 'self_employed' ? ($profile['business_name'] ?? '') : '',
-        ];
-
-        $this->renderForm('create', $profile, $applicationType, $typeRules, $old, $this->emptyChecklist($typeRules['requirements']), [], null);
+        $this->renderForm(
+            'create',
+            $profile,
+            $applicationType,
+            $typeRules,
+            $formType,
+            $values,
+            $this->emptyChecklist($typeRules['requirements']),
+            [],
+            null
+        );
     }
 
     // Validates and saves a new draft, then redirects to its page.
@@ -128,29 +136,38 @@ class TinController extends BaseController
 
         $applicationType = TinApplicationProcess::applicationTypeFor($profile['taxpayer_type']);
         $typeRules = $this->process->typeRules($applicationType);
+        $formType = (string) $typeRules['form_type'];
 
-        $old = [
-            'full_name' => $this->post('full_name'),
-            'address' => $this->post('address'),
-            'business_name' => $applicationType === 'self_employed' ? $this->post('business_name') : '',
-        ];
+        $check = $this->forms->validate($formType, $_POST);
         $checked = $this->postedChecklist($typeRules['requirements']);
-        $errors = $this->validateApplicant($old);
 
-        if (count($errors) > 0) {
-            $this->renderForm('create', $profile, $applicationType, $typeRules, $old, $checked, $errors, null);
+        if (count($check['errors']) > 0) {
+            $this->renderForm(
+                'create',
+                $profile,
+                $applicationType,
+                $typeRules,
+                $formType,
+                $check['values'],
+                $checked,
+                $check['errors'],
+                null
+            );
 
             return;
         }
 
+        $values = $check['values'];
+
         try {
             $result = $this->process->createDraft((int) $profile['id'], [
                 'application_type' => $applicationType,
-                'form_type' => $typeRules['form_type'],
-                'full_name' => $old['full_name'],
-                'address' => $old['address'],
-                'business_name' => $old['business_name'],
+                'form_type' => $formType,
+                'full_name' => $this->forms->fullName($values),
+                'address' => $this->forms->address($values),
+                'business_name' => (string) ($values['business_name'] ?? ''),
                 'requirements' => $checked,
+                'form_data' => $values,
                 'sim_date' => $profile['sim_date'],
             ]);
         } catch (PDOException $exception) {
@@ -185,8 +202,10 @@ class TinController extends BaseController
 
         $application = $this->findApplicationOr404($this->queryId('id'), (int) $profile['id']);
         $typeRules = $this->process->typeRules($application['application_type']);
+        $formType = (string) $application['form_type'];
         $saved = $this->applications->requirementsArray($application);
         $checked = $this->checkedFromSaved($typeRules['requirements'], $saved);
+        $savedForm = $this->applications->formDataArray($application);
 
         $this->render('tin/show', [
             'title' => 'TIN application',
@@ -196,6 +215,8 @@ class TinController extends BaseController
             'checked' => $checked,
             'missing' => TinApplicationProcess::missingRequirements($checked, $typeRules['requirements']),
             'statusLabel' => $this->applications->statusLabel($application['status']),
+            'form' => $this->forms->definition($formType),
+            'formSections' => count($savedForm) > 0 ? $this->forms->answers($formType, $savedForm) : [],
             'verifiedOn' => $this->taxRules->verifiedOn(),
             'tinRules' => $this->taxRules->tinRegistration(),
         ]);
@@ -219,21 +240,27 @@ class TinController extends BaseController
         }
 
         $typeRules = $this->process->typeRules($application['application_type']);
-        $saved = $this->applications->requirementsArray($application);
+        $formType = (string) $application['form_type'];
+        $savedRequirements = $this->applications->requirementsArray($application);
+        $savedForm = $this->applications->formDataArray($application);
 
-        $old = [
-            'full_name' => $application['full_name'],
-            'address' => $application['address'],
-            'business_name' => $application['application_type'] === 'self_employed' ? ($application['business_name'] ?? '') : '',
-        ];
+        if (count($savedForm) > 0) {
+            $values = array_merge(
+                $this->forms->defaults($formType, $profile),
+                $this->forms->clean($formType, $savedForm)
+            );
+        } else {
+            $values = $this->forms->legacyValues($formType, $application);
+        }
 
         $this->renderForm(
             'edit',
             $profile,
             $application['application_type'],
             $typeRules,
-            $old,
-            $this->checkedFromSaved($typeRules['requirements'], $saved),
+            $formType,
+            $values,
+            $this->checkedFromSaved($typeRules['requirements'], $savedRequirements),
             [],
             (int) $application['id']
         );
@@ -257,28 +284,37 @@ class TinController extends BaseController
             return;
         }
 
+        $formType = (string) $application['form_type'];
         $typeRules = $this->process->typeRules($application['application_type']);
 
-        $old = [
-            'full_name' => $this->post('full_name'),
-            'address' => $this->post('address'),
-            'business_name' => $application['application_type'] === 'self_employed' ? $this->post('business_name') : '',
-        ];
+        $check = $this->forms->validate($formType, $_POST);
         $checked = $this->postedChecklist($typeRules['requirements']);
-        $errors = $this->validateApplicant($old);
 
-        if (count($errors) > 0) {
-            $this->renderForm('edit', $profile, $application['application_type'], $typeRules, $old, $checked, $errors, $applicationId);
+        if (count($check['errors']) > 0) {
+            $this->renderForm(
+                'edit',
+                $profile,
+                $application['application_type'],
+                $typeRules,
+                $formType,
+                $check['values'],
+                $checked,
+                $check['errors'],
+                $applicationId
+            );
 
             return;
         }
 
+        $values = $check['values'];
+
         $result = $this->process->updateDraft((int) $profile['id'], [
             'application_id' => $applicationId,
-            'full_name' => $old['full_name'],
-            'address' => $old['address'],
-            'business_name' => $old['business_name'],
+            'full_name' => $this->forms->fullName($values),
+            'address' => $this->forms->address($values),
+            'business_name' => (string) ($values['business_name'] ?? ''),
             'requirements' => $checked,
+            'form_data' => $values,
             'form_type' => $application['form_type'],
             'sim_date' => $profile['sim_date'],
         ]);
@@ -356,7 +392,8 @@ class TinController extends BaseController
         array $profile,
         string $applicationType,
         array $typeRules,
-        array $old,
+        string $formType,
+        array $values,
         array $checked,
         array $errors,
         ?int $applicationId
@@ -366,7 +403,9 @@ class TinController extends BaseController
             'profile' => $profile,
             'applicationType' => $applicationType,
             'typeRules' => $typeRules,
-            'old' => $old,
+            'form' => $this->forms->definition($formType),
+            'sections' => $this->forms->sections($formType),
+            'values' => $values,
             'checked' => $checked,
             'errors' => $errors,
             'applicationId' => $applicationId,
@@ -423,19 +462,6 @@ class TinController extends BaseController
         }
 
         return (int) $value;
-    }
-
-    // Checks the applicant fields with the shared validator.
-    private function validateApplicant(array $data): array
-    {
-        $validator = new Validator();
-        $validator->check($data, [
-            'full_name' => 'required|max:150',
-            'address' => 'required|max:500',
-            'business_name' => 'max:150',
-        ]);
-
-        return $validator->errors();
     }
 
     // Builds an all-unchecked checklist.

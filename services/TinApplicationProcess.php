@@ -6,6 +6,7 @@ require_once __DIR__ . '/../models/TaxpayerProfileModel.php';
 require_once __DIR__ . '/EventLogger.php';
 require_once __DIR__ . '/FilingProcess.php';
 require_once __DIR__ . '/TaxRules.php';
+require_once __DIR__ . '/TinForm.php';
 require_once __DIR__ . '/TinGenerator.php';
 
 // Creates, edits, deletes, and submits TIN applications.
@@ -13,6 +14,7 @@ class TinApplicationProcess extends FilingProcess
 {
     private TinApplicationModel $applications;
     private TinGenerator $tinGenerator;
+    private TinForm $forms;
     private array $rules;
 
     public function __construct(
@@ -25,6 +27,7 @@ class TinApplicationProcess extends FilingProcess
         parent::__construct($profiles, $events);
         $this->applications = $applications;
         $this->tinGenerator = $tinGenerator;
+        $this->forms = new TinForm($taxRules);
         $this->rules = $taxRules->tinRegistration();
     }
 
@@ -78,6 +81,7 @@ class TinApplicationProcess extends FilingProcess
                 'address' => $input['address'],
                 'business_name' => $input['business_name'] === '' ? null : $input['business_name'],
                 'requirements' => json_encode($input['requirements']),
+                'form_data' => json_encode($input['form_data']),
             ]);
 
             $this->profiles->markTinPending($profileId);
@@ -106,6 +110,7 @@ class TinApplicationProcess extends FilingProcess
                 'address' => $input['address'],
                 'business_name' => $input['business_name'] === '' ? null : $input['business_name'],
                 'requirements' => json_encode($input['requirements']),
+                'form_data' => json_encode($input['form_data']),
             ]);
 
             if (!$updated) {
@@ -196,6 +201,19 @@ class TinApplicationProcess extends FilingProcess
                 'success' => false,
                 'message' => 'Check all required documents before submitting: ' . implode('; ', $missing) . '.',
                 'missing' => $missing,
+            ];
+        }
+
+        $formData = $this->applications->formDataArray($application);
+        $formCheck = $this->forms->validate((string) $application['form_type'], $formData);
+
+        if (count($formCheck['errors']) > 0) {
+            return [
+                'success' => false,
+                'message' => 'Complete the application form before submitting. '
+                    . count($formCheck['errors'])
+                    . ' required answer(s) are still missing.',
+                'missing' => [],
             ];
         }
 

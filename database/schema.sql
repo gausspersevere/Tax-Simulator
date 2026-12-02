@@ -73,6 +73,7 @@ CREATE TABLE tin_applications (
     address TEXT NOT NULL,
     business_name VARCHAR(150),
     requirements JSONB NOT NULL DEFAULT '{}'::jsonb,
+    form_data JSONB NOT NULL DEFAULT '{}'::jsonb,
     submitted_sim_date DATE,
     approved_sim_date DATE,
     rejected_sim_date DATE,

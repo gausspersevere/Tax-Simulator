@@ -35,7 +35,7 @@ class TinApplicationModel extends BaseModel
     public function updateDraft(int $id, int $profileId, array $data): bool
     {
         $sql = 'UPDATE "tin_applications"
-                SET full_name = ?, address = ?, business_name = ?, requirements = ?, updated_at = NOW()
+                SET full_name = ?, address = ?, business_name = ?, requirements = ?, form_data = ?, updated_at = NOW()
                 WHERE id = ? AND profile_id = ? AND status = \'draft\'';
 
         $params = [
@@ -43,6 +43,7 @@ class TinApplicationModel extends BaseModel
             $data['address'],
             $data['business_name'],
             $data['requirements'],
+            $data['form_data'],
             $id,
             $profileId,
         ];
@@ -77,6 +78,13 @@ class TinApplicationModel extends BaseModel
     public function requirementsArray(array $application): array
     {
         $decoded = json_decode((string) ($application['requirements'] ?? '{}'), true);
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    // Turns the JSONB Form 1901/1902 answers into a normal PHP array.
+    public function formDataArray(array $application): array
+    {
+        $decoded = json_decode((string) ($application['form_data'] ?? '{}'), true);
         return is_array($decoded) ? $decoded : [];
     }
 
