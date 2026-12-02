@@ -35,6 +35,10 @@
                                href="index.php?r=dashboard">Dashboard</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link <?= is_string($currentRoute) && str_starts_with($currentRoute, 'tin/') ? 'active' : '' ?>"
+                               href="index.php?r=tin/index">TIN registration</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link <?= $currentRoute === 'persona/index' ? 'active' : '' ?>"
                                href="index.php?r=persona/index">Personas</a>
                         </li>

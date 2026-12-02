@@ -4,6 +4,9 @@ require_once __DIR__ . '/../core/Validator.php';
 require_once __DIR__ . '/../core/helpers.php';
 require_once __DIR__ . '/../services/TaxRules.php';
 require_once __DIR__ . '/../services/DeadlineCalculator.php';
+require_once __DIR__ . '/../services/TinGenerator.php';
+require_once __DIR__ . '/../services/FilingProcess.php';
+require_once __DIR__ . '/../services/TinApplicationProcess.php';
 
 // A very small test runner. No PHPUnit and no closures.
 class TestRunner
@@ -122,7 +125,7 @@ $test->assertEquals('&lt;script&gt;', e('<script>'), 'e() escapes HTML special c
 $test->assertEquals('&quot;quoted&quot;', e('"quoted"'), 'e() escapes double quotes.');
 
 $taxRules = new TaxRules();
-$test->assertEquals('2026-12-01', $taxRules->verifiedOn(), 'The tax rules were last verified on 2026-12-01.');
+$test->assertEquals('2026-12-02', $taxRules->verifiedOn(), 'The tax rules were last verified on 2026-12-02.');
 
 foreach (['annual', 'quarterly', 'percentage_tax'] as $groupName) {
     $group = $taxRules->deadlines()[$groupName] ?? [];
@@ -177,5 +180,54 @@ try {
     $threwInvalidDate = true;
 }
 $test->assertTrue($threwInvalidDate, 'An invalid simulated date is rejected.');
+
+$test->assertEquals('SIM-123-456-789', TinGenerator::makeTin(123456789), 'A nine-digit seed becomes a SIM- Practice TIN.');
+$test->assertEquals('SIM-000-000-042', TinGenerator::makeTin(42), 'A short seed is padded to nine digits.');
+$test->assertTrue(TinGenerator::isValid('SIM-123-456-789'), 'A correctly formatted Practice TIN is valid.');
+$test->assertFalse(TinGenerator::isValid('123-456-789'), 'A TIN without the SIM- prefix is rejected.');
+$test->assertFalse(TinGenerator::isValid('SIM-12-456-789'), 'A TIN with a short group is rejected.');
+
+$threwInvalidTinSeed = false;
+try {
+    TinGenerator::makeTin(-1);
+} catch (InvalidArgumentException $exception) {
+    $threwInvalidTinSeed = true;
+}
+$test->assertTrue($threwInvalidTinSeed, 'A negative Practice TIN seed is rejected.');
+
+$tinRules = $taxRules->tinRegistration();
+$test->assertTrue(isset($tinRules['source_url']) && $tinRules['source_url'] !== '', 'The TIN rules have a source URL.');
+$test->assertTrue(isset($tinRules['effective_from']) && $tinRules['effective_from'] !== '', 'The TIN rules have an effective date.');
+$test->assertEquals('2026-12-02', $tinRules['verified_on'] ?? '', 'The TIN rules were verified on 2026-12-02.');
+$test->assertEquals('1902', $tinRules['types']['employee']['form_type'], 'Employees use BIR Form 1902.');
+$test->assertEquals('1901', $tinRules['types']['self_employed']['form_type'], 'Self-employed applicants use BIR Form 1901.');
+$test->assertEquals('None', $tinRules['types']['employee']['fee'], 'Employee registration has no fee.');
+$test->assertTrue(str_contains($tinRules['types']['self_employed']['fee'], '30'), 'Self-employed registration shows the PHP 30 loose DST.');
+$test->assertEquals('employee', TinApplicationProcess::applicationTypeFor('employee'), 'The employee persona uses the employee TIN path.');
+$test->assertEquals('self_employed', TinApplicationProcess::applicationTypeFor('freelancer'), 'The freelancer persona uses the self-employed TIN path.');
+$test->assertEquals('self_employed', TinApplicationProcess::applicationTypeFor('business_owner'), 'The business-owner persona uses the self-employed TIN path.');
+
+$employeeRequirements = $tinRules['types']['employee']['requirements'];
+$missing = TinApplicationProcess::missingRequirements([
+    'form_1902' => true,
+    'valid_id' => false,
+], $employeeRequirements);
+$test->assertEquals(1, count($missing), 'One missing required employee document is found.');
+$test->assertEquals('Government-issued ID (1 photocopy)', $missing[0], 'The missing employee document label is returned.');
+
+$missing = TinApplicationProcess::missingRequirements([
+    'form_1902' => true,
+    'valid_id' => true,
+], $employeeRequirements);
+$test->assertEquals(0, count($missing), 'An unchecked optional employee document does not block submission.');
+
+$selfRequirements = $tinRules['types']['self_employed']['requirements'];
+$missing = TinApplicationProcess::missingRequirements([
+    'form_1901' => true,
+    'valid_id' => true,
+    'invoice_sample' => false,
+], $selfRequirements);
+$test->assertEquals(1, count($missing), 'A missing self-employed invoice sample is found.');
+$test->assertEquals('Final clear sample of own invoices, or BIR Printed Invoices', $missing[0], 'The missing self-employed document label is returned.');
 
 exit($test->summary());

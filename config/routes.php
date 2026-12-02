@@ -22,4 +22,13 @@ return [
     'persona/select' => ['PersonaController', 'select', 'POST', 'student'],
     'persona/reset' => ['PersonaController', 'reset', 'POST', 'student'],
     'sim/advance' => ['DashboardController', 'advance', 'POST', 'student'],
+
+    'tin/index' => ['TinController', 'index', 'GET', 'student'],
+    'tin/create' => ['TinController', 'create', 'GET', 'student'],
+    'tin/store' => ['TinController', 'store', 'POST', 'student'],
+    'tin/show' => ['TinController', 'show', 'GET', 'student'],
+    'tin/edit' => ['TinController', 'edit', 'GET', 'student'],
+    'tin/update' => ['TinController', 'update', 'POST', 'student'],
+    'tin/delete' => ['TinController', 'delete', 'POST', 'student'],
+    'tin/submit' => ['TinController', 'submit', 'POST', 'student'],
 ];

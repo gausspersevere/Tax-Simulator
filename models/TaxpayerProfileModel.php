@@ -72,6 +72,43 @@ class TaxpayerProfileModel extends BaseModel
         return $this->execute($sql, [$userId]) > 0;
     }
 
+    // Marks a profile as having a TIN application in progress.
+    public function markTinPending(int $profileId): bool
+    {
+        $sql = 'UPDATE "taxpayer_profiles"
+                SET status = \'tin_pending\', updated_at = NOW()
+                WHERE id = ? AND practice_tin IS NULL';
+
+        return $this->execute($sql, [$profileId]) > 0;
+    }
+
+    // Removes the pending marker when a draft is deleted.
+    public function clearTinPending(int $profileId): bool
+    {
+        $sql = 'UPDATE "taxpayer_profiles"
+                SET status = \'no_tin\', updated_at = NOW()
+                WHERE id = ? AND practice_tin IS NULL AND status = \'tin_pending\'';
+
+        return $this->execute($sql, [$profileId]) > 0;
+    }
+
+    // Saves the issued Practice TIN and marks the profile as registered.
+    public function markTinRegistered(int $profileId, string $tin): bool
+    {
+        $sql = 'UPDATE "taxpayer_profiles"
+                SET practice_tin = ?, status = \'tin_registered\', updated_at = NOW()
+                WHERE id = ? AND practice_tin IS NULL';
+
+        return $this->execute($sql, [$tin, $profileId]) > 0;
+    }
+
+    // Checks whether a Practice TIN is already used.
+    public function tinExists(string $tin): bool
+    {
+        $sql = 'SELECT 1 FROM "taxpayer_profiles" WHERE practice_tin = ? LIMIT 1';
+        return $this->fetchOne($sql, [$tin]) !== null;
+    }
+
     public function statusLabel(string $status): string
     {
         $labels = [

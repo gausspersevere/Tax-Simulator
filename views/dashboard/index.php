@@ -12,6 +12,11 @@ $practiceTin = $profile['practice_tin'] ?? '';
 $eventLabels = [
     'persona_selected' => 'Persona selected',
     'date_advanced' => 'Date advanced',
+    'tin_draft_created' => 'TIN draft created',
+    'tin_draft_updated' => 'TIN draft updated',
+    'tin_draft_deleted' => 'TIN draft deleted',
+    'tin_submitted' => 'TIN application submitted',
+    'tin_approved' => 'TIN approved',
 ];
 ?>
 
@@ -50,7 +55,12 @@ $eventLabels = [
                 <h2 class="h5 mb-3">Profile status</h2>
                 <p class="mb-2">Status: <span class="badge <?= e($statusClass) ?>"><?= e($statusLabel) ?></span></p>
                 <p class="mb-2">Practice TIN: <strong><?= e($practiceTin !== '' ? $practiceTin : 'Not issued yet') ?></strong></p>
-                <p class="mb-0">Simulated date: <strong><?= e(date('j F Y', strtotime($profile['sim_date']))) ?></strong></p>
+                <p class="mb-2">Simulated date: <strong><?= e(date('j F Y', strtotime($profile['sim_date']))) ?></strong></p>
+                <?php if ($practiceTin === ''): ?>
+                    <a class="btn btn-sm btn-primary" href="index.php?r=tin/index">TIN registration</a>
+                <?php else: ?>
+                    <a class="btn btn-sm btn-outline-primary" href="index.php?r=tin/index">View TIN registration</a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -120,7 +130,7 @@ $eventLabels = [
 <div class="card">
     <div class="card-body">
         <h2 class="h5 mb-2">Where these rules come from</h2>
-        <p class="text-secondary small mb-3">Rules last verified: <?= e($verifiedOn) ?>. The simulator uses filing deadlines in M1.</p>
+        <p class="text-secondary small mb-3">Rules last verified: <?= e($verifiedOn) ?>. The simulator uses verified filing deadlines and TIN registration requirements.</p>
         <ul class="small mb-0">
             <?php foreach ($sources as $source): ?>
                 <li class="mb-1">

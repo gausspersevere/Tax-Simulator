@@ -28,6 +28,11 @@ class TaxRules
         return $this->rules['deadlines'] ?? [];
     }
 
+    public function tinRegistration(): array
+    {
+        return $this->rules['tin_registration'] ?? [];
+    }
+
     public function verifiedOn(): string
     {
         return (string) ($this->rules['meta']['verified_on'] ?? '');

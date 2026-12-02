@@ -1,15 +1,16 @@
 # Practice Tax Simulator — Full Project Plan
 
-**Status:** Draft for approval.
-**Last updated:** 2026-12-01
+**Status:** M2 implemented, pending approval.
+**Last updated:** 2026-12-02
 
 ## 1. Current state
 
 - `AGENTS.md` has been read in full.
 - M0 foundation is implemented: auth, roles, guarded routes, layout, schema, and docs.
-- M1 services, models, persona flow, dashboard, and simulated date are implemented; final M1 checks are in progress.
-- M2 TIN application screens are not built yet.
-- Git is local only; the M0 foundation is committed on `master`.
+- M1 services, models, persona flow, dashboard, and simulated date are implemented.
+- M2 TIN application CRUD, checklist, simulated approval, and Practice TIN issuance are implemented.
+- M2 uses the existing `tin_applications`, `taxpayer_profiles`, and `persona_events` tables. No schema change is required.
+- Git is local only; the latest milestone is committed on `master` after final checks.
 - PHP 8.2.12 is on PATH; `pdo_pgsql` and `pgsql` are enabled.
 - `psql` is not on PATH, but exists at `C:\laragon\bin\postgresql\postgresql\bin\psql.exe`.
 - Apache and PostgreSQL are run by the user. I will never start or stop them.
@@ -19,9 +20,9 @@
 
 | Milestone | Status |
 |---|---|
-| M0 — Setup, core, auth, layout, schema | **Implemented — pending approval** |
-| M1 — Personas, dashboard, timeline, simulated date | **Implemented — pending approval** |
-| M2 — TIN application CRUD, checklist, approval | Planned |
+| M0 — Setup, core, auth, layout, schema | **Implemented** |
+| M1 — Personas, dashboard, timeline, simulated date | **Implemented** |
+| M2 — TIN application CRUD, checklist, approval | **Implemented — pending approval** |
 | M3 — Employee income tax | Planned |
 | M4 — Freelancer tax | Planned |
 | M5 — Payments, penalties, notices | Planned |
@@ -231,6 +232,8 @@ I will not use any rate, bracket, deadline, penalty percentage, or form requirem
 **Tests:** `TinGenerator` format `SIM-…` and uniqueness behavior; requirement/checklist validation; `php -l` and manual ownership.
 
 **Risks:** current forms/requirements may have changed under EOPT; checklist simplification; auto-approval realism; TIN uniqueness retry.
+
+**Status (2026-12-02):** Implemented. Employees use BIR Form 1902; freelancers and business owners use BIR Form 1901. A draft can be edited or deleted, and a complete draft is approved immediately with a fake `SIM-` Practice TIN. The self-employed PHP 30 loose DST and the employee no-fee rule are shown but not collected. No schema change was needed.
 
 ### M3 — Employee income tax
 

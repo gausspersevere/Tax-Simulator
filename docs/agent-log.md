@@ -95,3 +95,40 @@
 - Annual income tax: April 15 of the following year — NIRC Section 51(C)(1), BIR 2026 Tax Calendar, BIR Form 1700/1701, verified 2026-12-01.
 - Quarterly income tax (1701Q): May 15, August 15, November 15 — NIRC Section 74 as amended by TRAIN, BIR 2026 Tax Calendar, verified 2026-12-01.
 - Percentage tax (2551Q): within 25 days after each quarter end — NIRC Section 128, BIR 2026 Tax Calendar, verified 2026-12-01.
+
+## 2026-12-02 — M2 TIN application CRUD, checklist, simulated approval
+
+### Decisions
+
+- Employee personas use BIR Form 1902. Freelancers and business owners use BIR Form 1901.
+- A new draft sets the profile status to `tin_pending`. Deleting the last draft returns it to `no_tin`. Submitting a complete application sets `tin_registered` and saves the Practice TIN.
+- TIN approval is immediate in the simulator (the planned default). The action logs two timeline events: `tin_submitted` and `tin_approved`.
+- The checklist is stored as JSONB booleans. Required/optional labels, hints, forms, timing, and fees live in `config/tax_rules.php`.
+- The self-employed PHP 30 loose DST is displayed but not collected in M2. Employees have no registration fee. The old PHP 500 annual registration fee is not charged because it was removed by the EOPT Act.
+- Practice TINs use the fake `SIM-###-###-###` format. The generator tries random nine-digit numbers and checks `taxpayer_profiles.practice_tin` for collisions.
+- Draft create, update, delete, and submit run inside transactions. Ownership always comes from the session profile id and `findOwned()`.
+- Only drafts can be edited, deleted, or submitted. Approved applications are read-only.
+- No schema change was needed. The existing `tin_applications` table and partial unique index already support one active application per profile.
+
+### Rules verified
+
+- **Employee TIN registration:** within ten (10) days from the date of employment; BIR Form 1902 (2 originals); any government-issued ID showing name, address, and birthdate (1 photocopy); marriage contract for married female employees (if applicable); no registration fee. Employer may file through ORUS. Source: BIR Citizen's Charter (2026 Edition), pages 13–16, `https://bir-cdn.bir.gov.ph/BIR/pdf/BIR%20Citizen%27s%20Charter%20(2026%20Edition)%20final.pdf`, verified 2026-12-02.
+- **Self-employed TIN registration:** register on or before the commencement of business, reckoned from the first sale or within 30 calendar days from the Mayor's Permit/PTR or DTI Certificate of Business Name Registration; BIR Form 1901 (2 originals); government-issued ID (1 photocopy); final clear sample of own invoices or BIR Printed Invoices; DTI certificate if with business name (if applicable); PHP 30 loose DST. Sources: BIR Citizen's Charter (2026 Edition), pages 23–30; BIR Checklist of Documentary Requirements (July 2025), `https://bir-cdn.bir.gov.ph/BIR/pdf/CDR%20-%202025%20(1).pdf`; BIR Form 1901 (October 2025 ENCS), `https://bir-cdn.bir.gov.ph/BIR/pdf/1901%20October%202025%20ENCS%20Final.pdf`; BIR Form 1902 (October 2025 ENCS), `https://bir-cdn.bir.gov.ph/BIR/pdf/1902%20October%202025%20(ENCS)%20Final.pdf`; verified 2026-12-02.
+- **EOPT fee change:** RA 11976 took effect on 2024-01-22 and removed the PHP 500 annual registration fee. Source: BIR EOPT Act salient features, `https://bir-cdn.bir.gov.ph/BIR/pdf/flyer-eopt.pdf`, verified 2026-12-02.
+- No tax rates, brackets, or penalties were added in M2.
+
+### Problems and fixes
+
+- `websearch` returned HTTP 402 and some BIR pages are rendered dynamically. I used the official BIR Citizen's Charter 2026 PDF directly and extracted its text instead of relying on search snippets.
+- The BIR "Taxpayer's Guide on Business Registration" is a scanned PDF with no text layer. The 2026 Citizen's Charter and the July 2025 checklist provided the same requirements in readable form, so the guide was not used as the main source.
+- The first version of the show page labelled unchecked optional items as "Missing" even after approval; changed the label to "Not included" for non-drafts.
+- The TIN nav active check uses `is_string()` before `str_starts_with()` because `currentRoute` comes from the query string and can be an array.
+- The local PostgreSQL server was not running during this session, so the schema and SQL were reviewed but not executed.
+
+### Verification run
+
+- `php -l` passed on all changed PHP files.
+- `php tests/run_tests.php` passed: 60 passed, 0 failed (M1's 39 plus 21 M2 checks).
+- Rendered `tin/index`, `tin/create`, `tin/edit`, and `tin/show` through PHP CLI with sample data; no PHP warnings or notices.
+- Could not run Apache or browser checks, and could not execute the SQL against PostgreSQL because the server refused the connection.
+- Manual database and browser steps are in `docs/TESTING.md`.
