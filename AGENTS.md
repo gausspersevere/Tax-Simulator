@@ -5,6 +5,9 @@ personas. Every action changes the persona's state and appears in a timeline, so
 student sees the effects of what they filed. Nothing is a real filing. No real
 personal data is ever collected.
 
+The full feature list and the data model are in docs/SPEC.md. Read the parts you need
+for the current task. Do not rely on memory for them.
+
 # GOAL FOR THE CODE
 Simple and readable, NOT optimized or over-engineered. But it must work properly and
 follow the MUST-HAVE RULES below. A student should be able to open any file and
@@ -15,13 +18,17 @@ understand it. Use object-oriented programming (see OOP RULES).
   assets/vendor/bootstrap. No framework. No Composer.
 - Windows with Laragon. Shell is PowerShell. `php` must be on PATH. Use only commands
   that work in PowerShell (no rm, chmod, or other Linux-only commands).
+  (If I tell you the tool runs inside WSL, use Linux commands instead and expect that
+  `php` is installed inside WSL.)
 - I run Apache and PostgreSQL from Laragon. Never start or stop them yourself.
   If you cannot run something, give me the exact command to run and tell me what to check.
+- Work directly in this project folder. Do not create git worktrees or copies of the
+  project, because Laragon serves only this folder.
 
 # GIT
 Git is local only. Commit to the local repository after each milestone.
-Never push, never add a remote, never create a GitHub repository, never log in to any
-service for git.
+Never push, never add a remote, never create a GitHub repository or pull request, never
+log in to any service for git.
 
 # CODE RULES
 - NO namespaces. NO `use` statements. NO autoloader. NO traits. NO closures with `use`.
@@ -29,7 +36,7 @@ service for git.
   A class file requires its parent class file and the classes it depends on at the top.
 - Class file name = class name, exact same casing (TinController.php holds TinController).
 - Plain readable code. No clever tricks, no extra abstractions, no libraries I did not
-  ask for. Do not add features outside the current milestone.
+  ask for. Do not add features outside the current task.
 - Short comments in simple language explaining what each class and method does.
 
 # STRUCTURE
@@ -61,7 +68,7 @@ service for git.
 /assets/css, /assets/js, /assets/vendor/bootstrap
 /database/schema.sql, seed.sql, create_admin.php
 /tests/run_tests.php      plain PHP script with a tiny TestRunner class (no PHPUnit)
-/docs/PLAN.md, agent-log.md, TESTING.md
+/docs/SPEC.md, PLAN.md, agent-log.md, TESTING.md
 /README.md                setup steps for Laragon, default admin, known limitations
 
 # OOP RULES (keep it simple, but make the OOP real and visible)
@@ -144,30 +151,6 @@ with database/create_admin.php (uses password_hash, no hash hardcoded). Roles: s
 - The simulated date lives on the persona's profile and is advanced with a
   "fast-forward to deadline" button (POST). Deadlines and penalties use the simulated date.
 
-# DATA MODEL (starting point; schema.sql is the single source of truth)
-users, personas (preset scenarios), taxpayer_profiles (user, persona, practice_tin,
-status, sim_date), tin_applications, tax_returns, payments, notices, persona_events
-(event type, details, sim_date), scenarios + scenario_steps, quiz_questions +
-quiz_attempts, module_progress. Keep schema.sql complete and runnable on an empty
-database. Keep seed.sql runnable after it. If a milestone changes the schema, tell me
-clearly that I must re-import the database.
-
-# FEATURES (full scope)
-1. Register, login, logout; student and admin roles
-2. Pick a preset persona (employee, freelancer, small business owner)
-3. Dashboard with status, notices, and an event timeline
-4. TIN application (full CRUD)
-5. Employee income tax filing
-6. Freelancer tax (graduated rates vs the 8% option, quarterly and annual)
-7. Payments, late surcharge and interest, and notices on the dashboard
-8. Mistake and recovery cases (wrong form, missing document, late payment) with a plain
-   explanation of the real-world consequence and how to fix it
-9. One or two expansion modules (for example business registration, contributions)
-10. Scenario mode: the persona's life changes and the student handles processes in order
-11. Short quiz per module and a progress page
-12. Admin pages: manage personas, reset passwords, view student progress
-13. Learning aids: field tooltips, document checklists, step-by-step guidance
-
 # TESTING
 - Run `php -l` on every file you change.
 - tests/run_tests.php checks the tax and penalty calculators against hand-calculated
@@ -180,17 +163,20 @@ clearly that I must re-import the database.
   * GET request to a POST-only route -> rejected
 - State clearly anything you could not test.
 
-# WORKFLOW (agentic engineering)
-- Work in small steps. One milestone per session.
+# WORKFLOW
+- At the start of every session: read this file, docs/PLAN.md, and docs/agent-log.md,
+  and check git log and git status, so you know what is already built. A previous session
+  may have been interrupted, so verify the files instead of assuming.
+- Work in small steps. One milestone or one feature per session.
 - Keep /docs/agent-log.md (decisions, assumptions, problems and fixes) and /docs/PLAN.md
   (milestone status) updated.
 - If anything is unclear, ask me. Do not guess, especially for tax rules.
-- At the end of a milestone: summarize what changed, what you ran and tested, what you
-  could not test, and what you are unsure about. Then STOP and wait for my approval.
+- At the end of a task: summarize what changed, what you ran and tested, what you could
+  not test, and what you are unsure about. Then STOP and wait for my approval.
 
-# DONE MEANING (every milestone)
+# DONE MEANING (every milestone or feature)
 php -l passes on changed files, php tests/run_tests.php passes, the docs/TESTING.md
-checklist for this milestone is walked (or I am told what I must check), agent-log.md and
+checklist for this task is walked (or I am told what I must check), agent-log.md and
 PLAN.md are updated, the MUST-HAVE RULES hold, rules are cited, one local commit is made,
 and then you stop for my approval.
 
