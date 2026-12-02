@@ -8,8 +8,7 @@
 // - Verify each rule from an official BIR source before adding it.
 // - Every rule group includes source_url, effective_from, and verified_on.
 //
-// M1 uses income tax filing deadlines only. It does not use tax rates,
-// brackets, or penalties yet.
+// Employee income tax rules are used by M3. Freelancer tax remains for M4.
 
 return [
     'meta' => [
@@ -49,7 +48,7 @@ return [
                 'url' => 'https://bir-cdn.bir.gov.ph/BIR/pdf/1902%20October%202025%20(ENCS)%20Final.pdf',
             ],
         ],
-        'notes' => 'M1 uses the verified income-tax and percentage-tax deadlines. M2 adds the verified TIN registration requirements for employees and self-employed individuals. The NIRC, BIR 2026 Tax Calendar, BIR Form 1700/1701 instructions, BIR Citizen\'s Charter (2026 Edition), BIR Checklist of Documentary Requirements (July 2025), and BIR Forms 1901/1902 (October 2025 ENCS) were checked on 2026-12-02. No tax rates, brackets, or penalties are used yet.',
+        'notes' => 'M1 uses the verified income-tax and percentage-tax deadlines. M2 adds verified TIN registration requirements. M3 adds verified employee income tax rates, benefit exclusions, and filing guidance. See each rule group for its sources and effective dates.',
     ],
 
     'deadlines' => [
@@ -843,5 +842,28 @@ return [
             ],
         ],
         'notes' => 'Sources: BIR Citizen\'s Charter (2026 Edition), BIR Checklist of Documentary Requirements (July 2025), BIR Forms 1901 and 1902 (October 2025 ENCS), and the BIR EOPT flyer. RA 11976 (EOPT Act) took effect on 2024-01-22 and removed the PHP 500 annual registration fee. The application pages include a guided practice version of Forms 1901 and 1902. BIR-only items are labelled and not simulated, and the simulator auto-approves a complete application and issues a fake SIM- practice TIN. Real BIR processing is not simulated.',
+    ],
+
+    'employee_income_tax' => [
+        'source_url' => 'https://bir-cdn.bir.gov.ph/local/pdf/1700%20Jan%202018%20ENCS%20v6.pdf',
+        'supporting_sources' => [
+            'https://bir-cdn.bir.gov.ph/local/pdf/Digest%20RR%208-2018_copy.pdf',
+            'https://bir-cdn.bir.gov.ph/BIR/pdf/1701-MS%20August%202024%20Fillable_01.pdf',
+            'https://bir-cdn.bir.gov.ph/local/pdf/RR%20No.%2011-2018.pdf',
+        ],
+        'effective_from' => '2023-01-01',
+        'verified_on' => '2026-12-02',
+        'form' => '1700',
+        'benefit_exclusion_cap' => 90000.00,
+        'rates' => [
+            ['up_to' => 250000.00, 'base' => 0.00, 'rate' => 0.00, 'over' => 0.00],
+            ['up_to' => 400000.00, 'base' => 0.00, 'rate' => 0.15, 'over' => 250000.00],
+            ['up_to' => 800000.00, 'base' => 22500.00, 'rate' => 0.20, 'over' => 400000.00],
+            ['up_to' => 2000000.00, 'base' => 102500.00, 'rate' => 0.25, 'over' => 800000.00],
+            ['up_to' => 8000000.00, 'base' => 402500.00, 'rate' => 0.30, 'over' => 2000000.00],
+            ['up_to' => null, 'base' => 2202500.00, 'rate' => 0.35, 'over' => 8000000.00],
+        ],
+        'substituted_filing' => 'An employee may qualify for substituted filing only when all applicable requirements are met. Key conditions include purely compensation income, one Philippine employer for the calendar year, and correctly withheld tax; other employer, certificate, and spouse conditions can also apply. Employees with concurrent or successive employers must file. The simulator still lets students practice a Form 1700.',
+        'notes' => 'Taxable compensation is gross compensation less exempt benefits, including the employee share of SSS/GSIS, PhilHealth, Pag-IBIG and union dues. The combined exclusion for 13th-month pay and other benefits is capped at PHP 90,000. Form 1700 instructs taxpayers to round amounts to whole pesos (49 centavos or less down; 50 or more up); the simulator applies this rounding to calculation inputs and tax due.',
     ],
 ];

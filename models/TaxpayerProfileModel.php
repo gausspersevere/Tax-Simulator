@@ -102,6 +102,12 @@ class TaxpayerProfileModel extends BaseModel
         return $this->execute($sql, [$tin, $profileId]) > 0;
     }
 
+    // Marks the profile after an annual return is filed.
+    public function markTaxFiled(int $profileId): bool
+    {
+        return $this->execute('UPDATE "taxpayer_profiles" SET status = \'tax_filed\', updated_at = NOW() WHERE id = ?', [$profileId]) > 0;
+    }
+
     // Checks whether a Practice TIN is already used.
     public function tinExists(string $tin): bool
     {

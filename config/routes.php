@@ -31,4 +31,10 @@ return [
     'tin/update' => ['TinController', 'update', 'POST', 'student'],
     'tin/delete' => ['TinController', 'delete', 'POST', 'student'],
     'tin/submit' => ['TinController', 'submit', 'POST', 'student'],
+
+    'tax/index' => ['TaxReturnController', 'index', 'GET', 'student'],
+    'tax/employee' => ['TaxReturnController', 'employee', 'GET', 'student'],
+    'tax/employee/preview' => ['TaxReturnController', 'preview', 'POST', 'student'],
+    'tax/employee/file' => ['TaxReturnController', 'file', 'POST', 'student'],
+    'tax/show' => ['TaxReturnController', 'show', 'GET', 'student'],
 ];

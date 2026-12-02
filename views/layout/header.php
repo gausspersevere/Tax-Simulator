@@ -35,6 +35,10 @@
                                href="index.php?r=dashboard">Dashboard</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link <?= is_string($currentRoute) && str_starts_with($currentRoute, 'tax/') ? 'active' : '' ?>"
+                               href="index.php?r=tax/index">Income tax</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link <?= is_string($currentRoute) && str_starts_with($currentRoute, 'tin/') ? 'active' : '' ?>"
                                href="index.php?r=tin/index">TIN registration</a>
                         </li>

@@ -8,6 +8,7 @@ require_once __DIR__ . '/../services/DeadlineCalculator.php';
 require_once __DIR__ . '/../services/TinGenerator.php';
 require_once __DIR__ . '/../services/FilingProcess.php';
 require_once __DIR__ . '/../services/TinApplicationProcess.php';
+require_once __DIR__ . '/../services/EmployeeTaxCalculator.php';
 
 // A very small test runner. No PHPUnit and no closures.
 class TestRunner
@@ -127,6 +128,31 @@ $test->assertEquals('&quot;quoted&quot;', e('"quoted"'), 'e() escapes double quo
 
 $taxRules = new TaxRules();
 $test->assertEquals('2026-12-02', $taxRules->verifiedOn(), 'The tax rules were last verified on 2026-12-02.');
+
+$employeeTax = new EmployeeTaxCalculator($taxRules);
+$employeeResult = $employeeTax->computeTax(['gross_income' => 480000, 'thirteenth_month' => 30000, 'contributions' => 24000, 'tax_withheld' => 12000]);
+// 480,000 + 30,000 - 30,000 exempt benefit - 24,000 contributions = 456,000.
+// Tax is 22,500 + (456,000 - 400,000) * 20% = 33,700; less 12,000 withheld = 21,700.
+$test->assertEquals(456000.0, $employeeResult['taxable_income'], 'Employee taxable income subtracts exempt benefit and mandatory contributions.');
+$test->assertEquals(33700.0, $employeeResult['tax_due'], 'Employee tax uses the 2023-and-later graduated table.');
+$test->assertEquals(21700.0, $employeeResult['amount_payable'], 'Employee tax credits withholding against tax due.');
+$zeroResult = $employeeTax->computeTax(['gross_income' => 230000, 'thirteenth_month' => 10000, 'contributions' => 5000, 'tax_withheld' => 0]);
+$test->assertEquals(0.0, $zeroResult['tax_due'], 'Income below the 250,000 threshold has zero tax.');
+$lowResult = $employeeTax->computeTax(['gross_income' => 300000, 'thirteenth_month' => 0, 'contributions' => 0, 'tax_withheld' => 5000]);
+// (300,000 - 250,000) * 15% = 7,500; less 5,000 withheld = 2,500.
+$test->assertEquals(7500.0, $lowResult['tax_due'], 'Employee tax computes the 15 percent bracket.');
+$highResult = $employeeTax->computeTax(['gross_income' => 900000, 'thirteenth_month' => 0, 'contributions' => 0, 'tax_withheld' => 0]);
+// 102,500 + (900,000 - 800,000) * 25% = 127,500.
+$test->assertEquals(127500.0, $highResult['tax_due'], 'Employee tax computes the 25 percent bracket.');
+$capResult = $employeeTax->computeTax(['gross_income' => 800000, 'thirteenth_month' => 120000, 'contributions' => 0, 'tax_withheld' => 0]);
+$test->assertEquals(90000.0, $capResult['exempt_benefits'], '13th-month exemption is capped at 90,000 pesos.');
+$test->assertEquals(830000.0, $capResult['taxable_income'], '13th-month pay above the cap remains taxable.');
+$roundResult = $employeeTax->computeTax(['gross_income' => 250000.50, 'thirteenth_month' => 0, 'contributions' => 0, 'tax_withheld' => 0]);
+$test->assertEquals(250001.0, $roundResult['taxable_income'], 'Form 1700 calculation rounds peso amounts half up.');
+$employeeRules = $taxRules->employeeIncomeTax();
+$test->assertEquals('2023-01-01', $employeeRules['effective_from'], 'Employee income tax rules include their effective date.');
+$test->assertEquals('2026-12-02', $employeeRules['verified_on'], 'Employee income tax rules include their verification date.');
+$test->assertTrue(str_starts_with($employeeRules['source_url'], 'https://bir-cdn.bir.gov.ph/'), 'Employee income tax rules cite an official BIR source.');
 
 foreach (['annual', 'quarterly', 'percentage_tax'] as $groupName) {
     $group = $taxRules->deadlines()[$groupName] ?? [];

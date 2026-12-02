@@ -33,6 +33,12 @@ class TaxRules
         return $this->rules['tin_registration'] ?? [];
     }
 
+    // Returns verified employee income tax rules.
+    public function employeeIncomeTax(): array
+    {
+        return $this->rules['employee_income_tax'] ?? [];
+    }
+
     public function verifiedOn(): string
     {
         return (string) ($this->rules['meta']['verified_on'] ?? '');

@@ -213,3 +213,46 @@
 - `php tests/run_tests.php`.
 - Student-to-student ownership and browser checks were not run for this model-only
   review; see the existing manual checklist in `docs/TESTING.md`.
+
+## 2026-12-02 - M3 employee income tax
+
+### Decisions
+
+- Added an abstract `TaxCalculator` and `EmployeeTaxCalculator` for annual, purely
+  compensation Form 1700 practice calculations.
+- Taxable compensation is regular gross compensation plus 13th-month pay, less the
+  portion within the PHP 90,000 combined 13th-month/other-benefit exclusion and the
+  employee's mandatory contributions. Seeded persona amounts are defaults; students
+  may edit the fictional practice amounts.
+- The employee tax table is the graduated schedule effective 2023-01-01. Withholding
+  is credited against tax due; negative payable is shown as overpayment.
+- Substituted filing has multiple applicable conditions, including purely compensation
+  income, one Philippine employer, correct withholding, employer certificates, and
+  spouse conditions where applicable. The simulator allows the Form 1700 learning
+  exercise and explains the distinction.
+- Tax year defaults to the simulated calendar year; the existing April 15 following
+  year deadline is reused. The existing `tax_returns` schema needs no migration.
+
+### Rules verified
+
+- Graduated brackets effective 2023-01-01 and Form 1700 annual calculation/rounding:
+  BIR Form 1700 (January 2018 ENCS),
+  `https://bir-cdn.bir.gov.ph/local/pdf/1700%20Jan%202018%20ENCS%20v6.pdf`, checked
+  2026-12-02.
+- Compensation exclusions including employee SSS/GSIS, PhilHealth, Pag-IBIG and union
+  dues; PHP 90,000 aggregate 13th-month/other-benefit cap: BIR digest of RR 8-2018,
+  `https://bir-cdn.bir.gov.ph/local/pdf/Digest%20RR%208-2018_copy.pdf`, checked
+  2026-12-02.
+- Substituted filing: BIR RR 11-2018,
+  `https://bir-cdn.bir.gov.ph/local/pdf/RR%20No.%2011-2018.pdf`, checked 2026-12-02.
+- Source URLs, effective date, and verification date are recorded in
+  `config/tax_rules.php`.
+
+### Verification
+
+- Added hand-calculated calculator checks for zero, lower, middle, and high brackets,
+  benefit cap, mandatory contributions, withholding, and rule provenance.
+- `php -l` passed on every changed PHP file.
+- `php tests/run_tests.php` passed: 91 passed, 0 failed.
+- `git diff --check` passed.
+- Browser and live database flow remain for manual Laragon checking; Apache and PostgreSQL were not run.

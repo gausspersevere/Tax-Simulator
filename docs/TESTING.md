@@ -383,3 +383,37 @@ Expected: approval and TIN issuance behave exactly as in M2.
 - The email and mobile fields are practice-form data only. Nothing is sent, and the app
   still has no account email, verification, or password recovery.
 - No CSRF tokens; ownership and POST-only checks are the protections being tested.
+
+## M3 � Employee income tax
+
+### Before browser testing
+
+1. Ensure the M0 schema and M1 persona seed are installed. M3 uses the existing
+   `tax_returns`, `taxpayer_profiles`, and `persona_events` tables; no re-import or
+   upgrade is required.
+2. Run `php tests/run_tests.php`.
+
+### Browser checks
+
+Use two student accounts. Give student A the employee persona and student B any persona.
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | As student A, open `index.php?r=tax/index`, then choose Prepare employee annual return | Form 1700 opens with fictional persona compensation, 13th-month pay, contributions and withholding prefilled. The rules verification date is visible. |
+| 2 | Preview with defaults | Breakdown shows taxable income PHP 456,000, tax due PHP 33,700, and payable PHP 21,700 for Maya. |
+| 3 | Enter a negative amount and preview | Friendly validation error appears and typed values remain. |
+| 4 | Set 13th-month pay above PHP 90,000 and preview | Only PHP 90,000 is excluded; the excess is taxable. |
+| 5 | File the practice return | Redirects to the result; status becomes filed, profile status becomes tax filed, and a timeline event appears. |
+| 6 | Refresh the result page and return to the form | No duplicate return or event; same-year filing is blocked. |
+| 7 | Open the dashboard | The tax return filed event appears in the timeline. |
+| 8 | As student B, open student A's return with its id in `index.php?r=tax/show&id=<id>` | 404 Page not found. |
+| 9 | With a freelancer/business persona, open `index.php?r=tax/employee` | 403 Forbidden. |
+| 10 | Open `tax/employee/preview` or `tax/employee/file` with GET | 405 Method not allowed. |
+| 11 | Open any `tax/*` route while logged out | Redirected to login. |
+
+### Manual checks not run here
+
+- Walk the browser checks above in Laragon, including ownership, duplicate filing,
+  profile/timeline updates, persona denial, and method enforcement. Apache/browser
+  access is not available to this agent.
+- The automated calculator tests do not exercise the PostgreSQL transaction flow.

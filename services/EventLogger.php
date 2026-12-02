@@ -81,4 +81,11 @@ class EventLogger
             $simDate
         );
     }
+
+    // Adds the filed annual return to the persona timeline.
+    public function taxReturnFiled(int $profileId, int $taxYear, float $amount, string $simDate): void
+    {
+        $label = $amount < 0 ? 'overpayment' : 'amount payable';
+        $this->events->log($profileId, 'tax_return_filed', 'Filed the employee practice return for tax year ' . $taxYear . '; ' . $label . ': PHP ' . number_format(abs($amount), 2) . '.', $simDate);
+    }
 }

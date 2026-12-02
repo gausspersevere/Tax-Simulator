@@ -1,6 +1,6 @@
 # Practice Tax Simulator — Full Project Plan
 
-**Status:** M2.5 implemented, pending approval.
+**Status:** M3 implemented, pending approval.
 **Last updated:** 2026-12-02
 
 ## Model foundation review (2026-12-02)
@@ -35,7 +35,7 @@
 | M1 — Personas, dashboard, timeline, simulated date | **Implemented** |
 | M2 — TIN application CRUD, checklist, approval | **Implemented — pending approval** |
 | M2.5 — Guided BIR Form 1901/1902 practice form | **Implemented — pending approval** |
-| M3 — Employee income tax | Planned |
+| M3 — Employee income tax | **Implemented — pending approval** |
 | M4 — Freelancer tax | Planned |
 | M5 — Payments, penalties, notices | Planned |
 | M6A — Mistake/recovery cases | Planned |
@@ -280,6 +280,8 @@ I will not use any rate, bracket, deadline, penalty percentage, or form requirem
 **Tests:** `EmployeeTaxCalculator` with hand-calculated examples (zero, low, middle, high income; 13th-month cap; contributions; withholding; rounding); rules provenance test; `php -l`.
 
 **Risks:** tax table/effective date, 13th-month cap, mandatory contributions, substituted filing, deduction assumptions, rounding; verify before coding.
+
+**Status (2026-12-02):** Implemented. Employee Form 1700 practice filing uses the tax rates effective 2023 onward, applies the PHP 90,000 13th-month/other-benefit cap, subtracts employee mandatory contributions, and credits withholding. The existing `tax_returns` schema is used; no database migration is needed. See `docs/agent-log.md` for source notes and `docs/TESTING.md` for browser checks.
 
 ### M4 — Freelancer/self-employed tax
 
