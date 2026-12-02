@@ -12,6 +12,6 @@
 </div></div>
 <h2 class="h4">Your practice returns</h2>
 <?php if (count($returns) === 0): ?><p class="text-secondary">No returns filed yet.</p><?php else: ?>
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Tax year</th><th>Form</th><th>Status</th><th>Amount payable</th><th></th></tr></thead><tbody>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Tax year</th><th>Form</th><th>Status</th><th>Amount payable<details class="small fw-normal mt-1"><summary>What does this mean?</summary><p class="mt-1 mb-0">The remaining tax after withholding. If withholding is greater than tax due, the row shows the difference as an overpayment.</p></details></th><th></th></tr></thead><tbody>
 <?php foreach ($returns as $return): ?><tr><td><?= e((string) $return['tax_year']) ?></td><td><?= e($return['form_type']) ?></td><td><?= e(ucfirst($return['status'])) ?></td><td><?php if ((float) $return['amount_payable'] < 0): ?>Overpayment ₱<?= e(number_format(abs((float) $return['amount_payable']), 2)) ?><?php else: ?>₱<?= e(number_format((float) $return['amount_payable'], 2)) ?><?php endif; ?></td><td><a href="index.php?r=tax/show&amp;id=<?= e((string) $return['id']) ?>">View</a></td></tr><?php endforeach; ?>
 </tbody></table></div><?php endif; ?>

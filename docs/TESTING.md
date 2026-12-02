@@ -417,3 +417,15 @@ Use two student accounts. Give student A the employee persona and student B any 
   profile/timeline updates, persona denial, and method enforcement. Apache/browser
   access is not available to this agent.
 - The automated calculator tests do not exercise the PostgreSQL transaction flow.
+
+### Income term explanations
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | Open `index.php?r=tax/employee` as an employee student | Each input has a collapsed “What does this mean?” disclosure directly below it. Open it to see a plain-language explanation; close it again without losing the entered value. |
+| 2 | Preview the return | Regular compensation, 13th-month pay, exempt benefits, mandatory contributions, taxable income, tax due, tax withheld, and amount payable/overpayment each have an explanation beneath the term. |
+| 3 | Open the return list | The Amount payable heading explains the amount and overpayment shown in rows. |
+| 4 | Open a filed return | Explanations are available for the simulated date, due date, amount payable, and overpayment. |
+| 5 | Use the disclosure controls with a keyboard | Tab to a “What does this mean?” summary and press Enter or Space to expand/collapse its explanation. |
+
+The explanations are inline HTML disclosures and do not require JavaScript or a database change.

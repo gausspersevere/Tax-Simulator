@@ -3,8 +3,18 @@
 <div class="alert alert-info">Last verified: <?= e($verifiedOn) ?>. Annual compensation is modeled as regular compensation plus 13th-month pay. The ₱90,000 benefit cap applies to 13th-month pay and other benefits together.</div>
 <?php if (count($errors) > 0): ?><div class="alert alert-danger"><strong>Please correct these fields:</strong><ul class="mb-0"><?php foreach ($errors as $message): ?><li><?= e($message) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <form method="post" action="index.php?r=tax/employee/preview" class="card app-card"><div class="card-body row g-3">
-<?php $fields = ['tax_year' => 'Tax year', 'gross_income' => 'Regular compensation income (PHP)', 'thirteenth_month' => '13th-month pay (PHP)', 'contributions' => 'Employee mandatory contributions (PHP)', 'tax_withheld' => 'Income tax withheld (PHP)']; foreach ($fields as $key => $label): ?>
-<div class="col-md-6"><label class="form-label" for="<?= e($key) ?>"><?= e($label) ?></label><input class="form-control" id="<?= e($key) ?>" name="<?= e($key) ?>" type="number" min="0" step="<?= $key === 'tax_year' ? '1' : '0.01' ?>" required value="<?= e((string) ($values[$key] ?? '')) ?>"></div>
+<?php $fields = [
+    'tax_year' => ['label' => 'Tax year', 'help' => 'The calendar year when this fictional compensation was earned.'],
+    'gross_income' => ['label' => 'Regular compensation income (PHP)', 'help' => 'Pay from salary and other regular compensation. In this practice form, enter it without 13th-month pay because that has its own field.'],
+    'thirteenth_month' => ['label' => '13th-month pay (PHP)', 'help' => 'The annual 13th-month payment. The simulator combines this with other benefits for the PHP 90,000 tax-exempt cap.'],
+    'contributions' => ['label' => 'Employee mandatory contributions (PHP)', 'help' => 'Your combined employee share of SSS or GSIS, PhilHealth, Pag-IBIG and union dues for the year. The simulator subtracts this from compensation when calculating taxable income.'],
+    'tax_withheld' => ['label' => 'Income tax withheld (PHP)', 'help' => 'Income tax already taken from your pay by your employer during the year. It is credited against your tax due.'],
+]; foreach ($fields as $key => $field): ?>
+<div class="col-md-6">
+    <label class="form-label" for="<?= e($key) ?>"><?= e($field['label']) ?></label>
+    <input class="form-control" id="<?= e($key) ?>" name="<?= e($key) ?>" type="number" min="0" step="<?= $key === 'tax_year' ? '1' : '0.01' ?>" required value="<?= e((string) ($values[$key] ?? '')) ?>">
+    <details class="small mt-1"><summary>What does this mean?</summary><p class="mt-1 mb-0"><?= e($field['help']) ?></p></details>
+</div>
 <?php endforeach; ?>
 <div class="col-12"><p class="small text-secondary">The simulator subtracts employee SSS/GSIS, PhilHealth, Pag-IBIG and union dues as exempt compensation. Enter their combined annual amount.</p><button class="btn btn-primary">Preview calculation</button></div>
 </div></form>

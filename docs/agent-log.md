@@ -256,3 +256,24 @@
 - `php tests/run_tests.php` passed: 91 passed, 0 failed.
 - `git diff --check` passed.
 - Browser and live database flow remain for manual Laragon checking; Apache and PostgreSQL were not run.
+
+## 2026-12-02 - Expandable income term explanations
+
+### Decisions
+
+- Added native HTML `<details>` disclosures beneath income fields and calculation terms
+  on the employee Form 1700 input, preview, return list, and filed result pages.
+- Explanations follow the existing `EmployeeTaxCalculator` arithmetic: withheld tax is
+  credited against tax due, taxable income is compensation after the simulator's
+  exemptions and contributions, and a negative balance is shown as overpayment.
+- No new classes, routes, tax rules, or database fields were needed. Native browser
+  disclosures work without a script.
+
+### Verification
+
+- Added a manual browser checklist for every affected page and keyboard operation to
+  `docs/TESTING.md`.
+- `php -l` passed on all four changed tax view files.
+- `php tests/run_tests.php` passed: 91 passed, 0 failed.
+- `git diff --check` passed.
+- Browser appearance and keyboard behavior require the user's Laragon check.
