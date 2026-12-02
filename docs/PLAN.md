@@ -3,6 +3,16 @@
 **Status:** M2.5 implemented, pending approval.
 **Last updated:** 2026-12-02
 
+## Model foundation review (2026-12-02)
+
+- `core/BaseModel.php` provides prepared CRUD queries, plain-array reads, and
+  `findOwned()` with both row id and profile id in the SQL predicate.
+- `models/PersonaModel.php` extends `BaseModel` and exposes active persona queries
+  plus readable labels. No schema or route changes are needed.
+- Verification for this review: `php -l` on both model files and
+  `php tests/run_tests.php`. Manual database ownership checks remain part of the
+  M1/M2 browser checklist in `docs/TESTING.md`.
+
 ## 1. Current state
 
 - `AGENTS.md` has been read in full.

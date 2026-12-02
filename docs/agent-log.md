@@ -196,3 +196,20 @@
   optional when working from home? Current decision: required, with a hint to use the
   residence address.
 - Manual database and browser steps are in `docs/TESTING.md`.
+# 2026-12-02 — BaseModel and PersonaModel review
+
+### Decisions and changes
+
+- Confirmed `BaseModel` is abstract and provides prepared CRUD operations, plain-array
+  reads, and `findOwned($id, $profileId)` with ownership enforced in SQL.
+- Confirmed `PersonaModel` extends `BaseModel`, queries active preset personas, and
+  returns readable taxpayer and tax-option labels.
+- Added short comments describing each public and protected method. No schema or
+  tax-rule changes were needed.
+
+### Verification
+
+- `php -l core/BaseModel.php` and `php -l models/PersonaModel.php`.
+- `php tests/run_tests.php`.
+- Student-to-student ownership and browser checks were not run for this model-only
+  review; see the existing manual checklist in `docs/TESTING.md`.
