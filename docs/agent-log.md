@@ -329,3 +329,9 @@
   withholding/payment credits, and 3% percentage tax.
 - No schema change or re-import is required. Full browser/database flow still needs
   the Laragon manual checks in `docs/TESTING.md`.
+
+## 2026-12-03 - M4 approval
+
+- The user approved M4. Updated its status in `docs/PLAN.md`.
+- The user plans to give final adjustments after M5; record those when provided and
+  do not treat them as a change request for M4 now.
