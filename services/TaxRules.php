@@ -39,6 +39,12 @@ class TaxRules
         return $this->rules['employee_income_tax'] ?? [];
     }
 
+    // Returns verified self-employed income tax rules.
+    public function freelancerIncomeTax(): array
+    {
+        return $this->rules['freelancer_income_tax'] ?? [];
+    }
+
     public function verifiedOn(): string
     {
         return (string) ($this->rules['meta']['verified_on'] ?? '');

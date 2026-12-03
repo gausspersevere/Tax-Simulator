@@ -13,7 +13,7 @@
 return [
     'meta' => [
         'tax_year' => 2026,
-        'verified_on' => '2026-12-02',
+        'verified_on' => '2026-12-03',
         'sources' => [
             [
                 'label' => 'BIR National Internal Revenue Code (Sections 51(C)(1) and 74)',
@@ -47,8 +47,24 @@ return [
                 'label' => 'BIR Form 1902 (October 2025 ENCS)',
                 'url' => 'https://bir-cdn.bir.gov.ph/BIR/pdf/1902%20October%202025%20(ENCS)%20Final.pdf',
             ],
+            [
+                'label' => 'BIR Form 1701Q (January 2018 ENCS, current tax table)',
+                'url' => 'https://bir-cdn.bir.gov.ph/local/pdf/1701Q%20Jan%202018%20final%20rev2_copy.pdf',
+            ],
+            [
+                'label' => 'BIR Form 1701-MS and 2026 filing guidance',
+                'url' => 'https://bir-cdn.bir.gov.ph/BIR/pdf/RMC%2020-2026.pdf',
+            ],
+            [
+                'label' => 'BIR RMC 32-2018 (8% option election)',
+                'url' => 'https://bir-cdn.bir.gov.ph/local/pdf/RMC%20No%2032-2018.pdf',
+            ],
+            [
+                'label' => 'BIR 2023 Section 116 amendment and 2551Q deadline',
+                'url' => 'https://bir-cdn.bir.gov.ph/local/pdf/RMC%20No.%2079-2023.pdf',
+            ],
         ],
-        'notes' => 'M1 uses the verified income-tax and percentage-tax deadlines. M2 adds verified TIN registration requirements. M3 adds verified employee income tax rates, benefit exclusions, and filing guidance. See each rule group for its sources and effective dates.',
+        'notes' => 'M1 uses the verified income-tax and percentage-tax deadlines. M2 adds verified TIN registration requirements. M3 adds employee income tax rules. M4 adds verified self-employed income tax options, deductions, and percentage tax. See each rule group for its sources and effective dates.',
     ],
 
     'deadlines' => [
@@ -85,6 +101,10 @@ return [
             'source_url' => 'https://www.bir.gov.ph/tax-code',
             'effective_from' => '1997-01-01',
             'verified_on' => '2026-12-01',
+            'rate_source_url' => 'https://bir-cdn.bir.gov.ph/local/pdf/RMC%20No.%203-2024%20Annex%20A.pdf',
+            'rate_effective_from' => '2023-07-01',
+            'rate_verified_on' => '2026-12-03',
+            'rate' => 0.03,
             'form' => '2551Q',
             'quarters' => [
                 'Q1' => '04-25',
@@ -92,8 +112,40 @@ return [
                 'Q3' => '10-25',
                 'Q4' => '01-25',
             ],
-            'notes' => 'NIRC Section 128: a quarterly percentage tax return is filed and the tax due paid within 25 days after the end of each taxable quarter. The official 2026 BIR Tax Calendar lists BIR Form 2551Q on January 25, April 25, July 25, and October 25, 2026. The Q4 return is due January 25 of the following year. Applies to non-VAT taxpayers using graduated rates; the 8% option is outside M1.',
+            'notes' => 'NIRC Section 128: a quarterly percentage tax return is filed and the tax due paid within 25 days after the end of each taxable quarter. The official 2026 BIR Tax Calendar lists BIR Form 2551Q on January 25, April 25, July 25, and October 25, 2026. Section 116 imposes 3% of gross quarterly sales on non-VAT persons exempt from VAT under Section 109(CC); the temporary 1% rate ended June 30, 2023. Applies to the non-VAT graduated-rate persona; the 8% option is in lieu of this tax.',
         ],
+    ],
+
+    'freelancer_income_tax' => [
+        'source_url' => 'https://bir-cdn.bir.gov.ph/local/pdf/1701Q%20Jan%202018%20final%20rev2_copy.pdf',
+        'supporting_sources' => [
+            'https://bir-cdn.bir.gov.ph/BIR/pdf/1701-MS%20Guide%20August%202024%20ENCS_Final.pdf',
+            'https://bir-cdn.bir.gov.ph/local/pdf/RMC%20No%2032-2018.pdf',
+            'https://bir-cdn.bir.gov.ph/BIR/pdf/RMC%2020-2026.pdf',
+        ],
+        'effective_from' => '2023-01-01',
+        'verified_on' => '2026-12-03',
+        'forms' => [
+            'quarterly' => '1701Q',
+            'annual' => '1701-MS',
+            'percentage' => '2551Q',
+        ],
+        'eight_percent_rate' => 0.08,
+        'eight_percent_gross_limit' => 3000000.00,
+        'eight_percent_reduction' => 250000.00,
+        'osd_rate' => 0.40,
+        'rates' => [
+            ['up_to' => 250000.00, 'base' => 0.00, 'rate' => 0.00, 'over' => 0.00],
+            ['up_to' => 400000.00, 'base' => 0.00, 'rate' => 0.15, 'over' => 250000.00],
+            ['up_to' => 800000.00, 'base' => 22500.00, 'rate' => 0.20, 'over' => 400000.00],
+            ['up_to' => 2000000.00, 'base' => 102500.00, 'rate' => 0.25, 'over' => 800000.00],
+            ['up_to' => 8000000.00, 'base' => 402500.00, 'rate' => 0.30, 'over' => 2000000.00],
+            ['up_to' => null, 'base' => 2202500.00, 'rate' => 0.35, 'over' => 8000000.00],
+        ],
+        'option_notes' => 'The 8% option is available to eligible non-VAT self-employed individuals whose gross sales/receipts and other non-operating income do not exceed PHP 3,000,000. It is in lieu of graduated income tax and Section 116 percentage tax, and purely self-employed individuals reduce the 8% base by PHP 250,000. The election is irrevocable for the taxable year and is made in the first quarter return or by the applicable election method. This simulator locks the option after the first return for the year.',
+        'deduction_notes' => 'For the graduated path, this simulator uses the Optional Standard Deduction (OSD), 40% of gross sales/receipts, in place of itemized deductions. Itemized deductions are not simulated. Other non-operating income is added to taxable income and is not included in the OSD base.',
+        'quarterly_notes' => 'Form 1701Q is cumulative: prior-quarter taxable income is carried into the current quarter; tax credits include previous-quarter payments, withholding from previous quarters, and withholding for the current quarter. Q1 is due May 15, Q2 August 15, and Q3 November 15 under the verified 2026 calendar.',
+        'annual_notes' => 'Form 1701-MS is available to micro and small individual taxpayers. It summarizes the calendar year and is due April 15 of the following year. The personas in this simulator have gross sales below PHP 3,000,000 and are non-VAT.',
     ],
 
     'tin_registration' => [

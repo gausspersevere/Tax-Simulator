@@ -301,3 +301,31 @@
 ## 2026-12-03 - M2 through M3 approval
 
 - The user approved M2, M2.5, and M3. Updated their status in `docs/PLAN.md`.
+
+## 2026-12-03 - M4 freelancer tax
+
+### Decisions
+
+- Added self-employed graduated and 8% income-tax calculations, quarterly 1701Q
+  filings, annual 1701-MS reconciliation, and 2551Q percentage tax for graduated
+  non-VAT personas. Existing PostgreSQL columns were sufficient; schema is unchanged.
+- Quarterly income tax uses cumulative taxable income, saved prior-quarter returns,
+  and credits withholding from prior and current quarters. Earlier payment amounts
+  remain manually entered because payment posting is M5.
+- The graduated practice path uses 40% OSD. Itemized deductions and the automatic
+  switch required when income crosses the 8% threshold are not simulated; an
+  ineligible 8% computation is blocked with an explanation.
+- The 8% option can be selected only by May 15 in the simulated first-quarter year
+  and locks after the first income or percentage return. Percentage tax is blocked
+  for 8% and VAT personas.
+- Rule values and form guidance were checked against official BIR Form 1701Q,
+  RMC 32-2018, the 1701-MS guide and RMC 20-2026, RMC 3-2024 Annex A, and RMC
+  79-2023. Source URLs, effective dates, and verification date are in
+  `config/tax_rules.php`.
+
+### Verification
+
+- Added calculator tests for the 8% reduction, graduated OSD/bracket arithmetic,
+  withholding/payment credits, and 3% percentage tax.
+- No schema change or re-import is required. Full browser/database flow still needs
+  the Laragon manual checks in `docs/TESTING.md`.

@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../core/BaseController.php';
 require_once __DIR__ . '/../core/Validator.php';
+require_once __DIR__ . '/../core/Database.php';
 require_once __DIR__ . '/../models/TaxReturnModel.php';
 require_once __DIR__ . '/../models/TaxpayerProfileModel.php';
 require_once __DIR__ . '/../models/PersonaEventModel.php';
@@ -10,6 +11,9 @@ require_once __DIR__ . '/../services/DeadlineCalculator.php';
 require_once __DIR__ . '/../services/EmployeeTaxCalculator.php';
 require_once __DIR__ . '/../services/EventLogger.php';
 require_once __DIR__ . '/../services/TaxReturnProcess.php';
+require_once __DIR__ . '/../services/FreelancerTaxCalculator.php';
+require_once __DIR__ . '/../services/PercentageTaxCalculator.php';
+require_once __DIR__ . '/../services/FreelancerTaxReturnProcess.php';
 
 // Handles employee income tax practice returns.
 class TaxReturnController extends BaseController
@@ -18,6 +22,9 @@ class TaxReturnController extends BaseController
     private TaxRules $rules;
     private EmployeeTaxCalculator $calculator;
     private TaxReturnProcess $process;
+    private FreelancerTaxCalculator $freelancerCalculator;
+    private PercentageTaxCalculator $percentageCalculator;
+    private FreelancerTaxReturnProcess $freelancerProcess;
 
     // Creates the models and employee filing services.
     public function __construct(Auth $auth, Session $session)
@@ -28,6 +35,9 @@ class TaxReturnController extends BaseController
         $this->calculator = new EmployeeTaxCalculator($this->rules);
         $profiles = new TaxpayerProfileModel();
         $this->process = new TaxReturnProcess($this->returns, $profiles, new EventLogger(new PersonaEventModel()), $this->calculator);
+        $this->freelancerCalculator = new FreelancerTaxCalculator($this->rules);
+        $this->percentageCalculator = new PercentageTaxCalculator($this->rules);
+        $this->freelancerProcess = new FreelancerTaxReturnProcess($this->returns, $profiles, new EventLogger(new PersonaEventModel()), $this->freelancerCalculator, $this->percentageCalculator);
     }
 
     // Lists returns and explains the employee path.
@@ -35,8 +45,132 @@ class TaxReturnController extends BaseController
     {
         $profile = $this->profileOrRedirect();
         if ($profile === null) { return; }
-        $this->requireEmployee($profile);
         $this->render('tax/index', ['title' => 'Income tax practice', 'profile' => $profile, 'returns' => $this->returns->allForProfile((int) $profile['id'])]);
+    }
+
+    // Shows the available self-employed filing tools.
+    public function freelancer(): void
+    {
+        $profile = $this->profileOrRedirect();
+        if ($profile === null) { return; }
+        $this->requireSelfEmployed($profile);
+        $year = (int) substr((string) $profile['sim_date'], 0, 4);
+        $quarter = (int) $this->query('quarter', '1');
+        if ($quarter < 1 || $quarter > 3) { $this->notFound('Quarter not found.'); }
+        $rows = $this->returns->forYearAndForm((int) $profile['id'], $year, '1701Q');
+        $priorTaxable = 0.0;
+        $priorGross = 0.0;
+        foreach ($rows as $row) {
+            if ((int) $row['quarter'] < $quarter) { $priorTaxable = (float) $row['taxable_income']; $priorGross += (float) $row['gross_income']; }
+        }
+        $values = ['tax_year' => (string) $year, 'quarter' => (string) $quarter, 'form_type' => '1701Q', 'tax_option' => (string) ($profile['tax_option'] ?? 'graduated'), 'gross_income' => (string) round((float) $profile['annual_gross_income'] / 4), 'other_income' => '0', 'prior_taxable_income' => (string) $priorTaxable, 'prior_gross_income' => (string) $priorGross, 'prior_other_income' => '0', 'tax_withheld' => (string) round((float) $profile['annual_tax_withheld'] / 4), 'prior_payments' => '0'];
+        $this->renderFreelancerForm($profile, $values, []);
+    }
+
+    // Validates freelancer income and shows its calculation.
+    public function freelancerPreview(): void
+    {
+        $this->previewFreelancer(false, false);
+    }
+
+    // Validates a percentage tax return and shows its calculation.
+    public function percentagePreview(): void
+    {
+        $this->previewFreelancer(true, false);
+    }
+
+    // Shows annual reconciliation form for self-employed income.
+    public function freelancerAnnual(): void
+    {
+        $profile = $this->profileOrRedirect();
+        if ($profile === null) { return; }
+        $this->requireSelfEmployed($profile);
+        $year = (int) substr((string) $profile['sim_date'], 0, 4);
+        $withheld = (float) $profile['annual_tax_withheld'];
+        foreach ($this->returns->forYearAndForm((int) $profile['id'], $year, '1701Q') as $row) { $withheld = max($withheld, (float) $row['tax_withheld']); }
+        $values = ['tax_year' => (string) $year, 'quarter' => '0', 'form_type' => '1701-MS', 'tax_option' => (string) ($profile['tax_option'] ?? 'graduated'), 'gross_income' => (string) $profile['annual_gross_income'], 'other_income' => '0', 'prior_taxable_income' => '0', 'prior_gross_income' => '0', 'prior_other_income' => '0', 'tax_withheld' => (string) $withheld, 'prior_payments' => '0'];
+        $this->renderFreelancerForm($profile, $values, []);
+    }
+
+    // Previews the annual return after applying full-year amounts.
+    public function freelancerAnnualPreview(): void
+    {
+        $this->previewFreelancer(false, true);
+    }
+
+    // Files the annual reconciliation return.
+    public function freelancerAnnualFile(): void
+    {
+        $this->fileFreelancer(false, true);
+    }
+
+    // Files a reviewed freelancer income return.
+    public function freelancerFile(): void
+    {
+        $this->fileFreelancer(false);
+    }
+
+    // Files a reviewed percentage tax return.
+    public function percentageFile(): void
+    {
+        $this->fileFreelancer(true);
+    }
+
+    // Shows tax option choice and comparison for the current persona.
+    public function option(): void
+    {
+        $profile = $this->profileOrRedirect();
+        if ($profile === null) { return; }
+        $this->requireSelfEmployed($profile);
+        $rule = $this->rules->freelancerIncomeTax();
+        $gross = (float) $profile['annual_gross_income'];
+        $comparison = [];
+        foreach (['graduated', 'eight_percent'] as $option) {
+            try { $comparison[$option] = $this->freelancerCalculator->computeTax(['gross_income' => $gross, 'tax_option' => $option, 'is_vat_registered' => $profile['is_vat_registered']]); }
+            catch (InvalidArgumentException $exception) { $comparison[$option] = null; }
+        }
+        $year = (int) substr((string) $profile['sim_date'], 0, 4);
+        $locked = count($this->returns->forYearAndForm((int) $profile['id'], $year, '1701Q')) > 0 || count($this->returns->forYearAndForm((int) $profile['id'], $year, '2551Q')) > 0;
+        $this->render('tax/option', ['title' => 'Choose income tax option', 'profile' => $profile, 'rule' => $rule, 'comparison' => $comparison, 'locked' => $locked]);
+    }
+
+    // Saves the self-employed option before the year's first return.
+    public function saveOption(): void
+    {
+        $profile = $this->profileOrRedirect();
+        if ($profile === null) { return; }
+        $this->requireSelfEmployed($profile);
+        $option = $this->post('tax_option');
+        if (!in_array($option, ['graduated', 'eight_percent'], true)) { $this->flash('warning', 'Choose a valid tax option.'); $this->redirect('index.php?r=tax/option'); }
+        $year = (int) substr((string) $profile['sim_date'], 0, 4);
+        if (count($this->returns->forYearAndForm((int) $profile['id'], $year, '1701Q')) > 0 || count($this->returns->forYearAndForm((int) $profile['id'], $year, '2551Q')) > 0) { $this->flash('warning', 'The tax option is locked after the first return for this year.'); $this->redirect('index.php?r=tax/option'); }
+        if ($option === 'eight_percent' && (!empty($profile['is_vat_registered']) || (float) $profile['annual_gross_income'] > 3000000)) { $this->flash('warning', 'This persona is not eligible for the 8% option.'); $this->redirect('index.php?r=tax/option'); }
+        if ((string) $profile['sim_date'] > $year . '-05-15') { $this->flash('warning', 'The simulated Q1 tax option deadline has passed.'); $this->redirect('index.php?r=tax/option'); }
+        Database::begin();
+        try {
+            $this->profilesForOptions()->updateTaxOptionOwned((int) $profile['id'], (int) $this->auth->id(), $option);
+            (new EventLogger(new PersonaEventModel()))->taxOptionSelected((int) $profile['id'], $option, $year, (string) $profile['sim_date']);
+            Database::commit();
+        } catch (Throwable $exception) {
+            Database::rollback();
+            throw $exception;
+        }
+        $this->flash('success', 'Tax option saved for the simulated tax year.');
+        $this->redirect('index.php?r=tax/option');
+    }
+
+    // Opens the non-VAT graduated percentage tax form.
+    public function percentage(): void
+    {
+        $profile = $this->profileOrRedirect();
+        if ($profile === null) { return; }
+        $this->requireSelfEmployed($profile);
+        if (!empty($profile['is_vat_registered']) || ($profile['tax_option'] ?? '') === 'eight_percent') { $this->flash('warning', 'Percentage tax is available only on the non-VAT graduated path.'); $this->redirect('index.php?r=tax/index'); }
+        $quarter = (int) $this->query('quarter', '1');
+        if ($quarter < 1 || $quarter > 4) { $this->notFound('Quarter not found.'); }
+        $year = (int) substr((string) $profile['sim_date'], 0, 4);
+        $values = ['tax_year' => (string) $year, 'quarter' => (string) $quarter, 'form_type' => '2551Q', 'tax_option' => 'graduated', 'gross_income' => (string) round((float) $profile['annual_gross_income'] / 4), 'other_income' => '0', 'prior_taxable_income' => '0', 'prior_gross_income' => '0', 'tax_withheld' => '0', 'prior_payments' => '0'];
+        $this->renderFreelancerForm($profile, $values, []);
     }
 
     // Shows the employee annual return form.
@@ -163,5 +297,111 @@ class TaxReturnController extends BaseController
     private function renderForm(array $profile, array $values, array $errors): void
     {
         $this->render('tax/employee', ['title' => 'Employee annual return', 'profile' => $profile, 'values' => $values, 'errors' => $errors, 'verifiedOn' => $this->rules->employeeIncomeTax()['verified_on']]);
+    }
+
+    // Validates and previews a self-employed return.
+    private function previewFreelancer(bool $percentage, bool $annual): void
+    {
+        $profile = $this->profileOrRedirect();
+        if ($profile === null) { return; }
+        $this->requireSelfEmployed($profile);
+        $values = $this->freelancerInputValues($percentage, $annual);
+        $values['tax_option'] = (string) ($profile['tax_option'] ?? 'graduated');
+        $values['is_vat_registered'] = !empty($profile['is_vat_registered']);
+        $this->addQuarterCredits($profile, $values, $percentage, $annual);
+        if ($percentage && ($values['tax_option'] === 'eight_percent' || $values['is_vat_registered'])) { $this->renderFreelancerForm($profile, $values, ['quarter' => 'Percentage tax is available only for non-VAT personas using graduated rates.']); return; }
+        $validator = new Validator();
+        $validator->check($values, ['tax_year' => 'required|integer', 'quarter' => 'required|integer', 'gross_income' => 'required|numeric', 'other_income' => 'required|numeric', 'tax_withheld' => 'required|numeric', 'prior_payments' => 'required|numeric']);
+        foreach (['gross_income', 'other_income', 'current_withheld', 'tax_withheld', 'prior_payments'] as $field) {
+            if (is_numeric($values[$field]) && (float) $values[$field] < 0) { $validator->addError($field, ucfirst(str_replace('_', ' ', $field)) . ' cannot be negative.'); }
+        }
+        $quarter = (int) $values['quarter'];
+        if (($percentage && ($quarter < 1 || $quarter > 4)) || (!$percentage && !$annual && ($quarter < 1 || $quarter > 3)) || ($annual && $quarter !== 0)) { $validator->addError('quarter', 'Choose a valid filing period.'); }
+        if (!$validator->passes()) { $this->renderFreelancerForm($profile, $values, $validator->errors()); return; }
+        if (!$percentage && !$annual && $quarter > 1 && $this->returns->findPracticeForm((int) $profile['id'], (int) $values['tax_year'], $quarter - 1, '1701Q') === null) { $this->renderFreelancerForm($profile, $values, ['quarter' => 'File the previous quarterly income return first.']); return; }
+        try {
+            $result = $percentage ? $this->percentageCalculator->computeTax($values) : $this->freelancerCalculator->computeTax($values);
+            if ($percentage) { $result['amount_payable'] = $result['tax_due']; }
+        } catch (InvalidArgumentException $exception) { $this->renderFreelancerForm($profile, $values, ['gross_income' => $exception->getMessage()]); return; }
+        $this->render('tax/freelancer-preview', ['title' => 'Review self-employed return', 'profile' => $profile, 'values' => $values, 'result' => $result, 'verifiedOn' => $this->rules->freelancerIncomeTax()['verified_on']]);
+    }
+
+    // Validates and files a self-employed return with PRG.
+    private function fileFreelancer(bool $percentage, bool $annual = false): void
+    {
+        $profile = $this->profileOrRedirect();
+        if ($profile === null) { return; }
+        $this->requireSelfEmployed($profile);
+        $values = $this->freelancerInputValues($percentage, $annual);
+        $values['tax_option'] = (string) ($profile['tax_option'] ?? 'graduated');
+        $values['is_vat_registered'] = !empty($profile['is_vat_registered']);
+        $this->addQuarterCredits($profile, $values, $percentage, $annual);
+        if ($percentage && ($values['tax_option'] === 'eight_percent' || $values['is_vat_registered'])) { $this->flash('warning', 'Percentage tax is available only for non-VAT personas using graduated rates.'); $this->redirect('index.php?r=tax/index'); }
+        $validator = new Validator();
+        $validator->check($values, ['tax_year' => 'required|integer', 'quarter' => 'required|integer', 'gross_income' => 'required|numeric', 'other_income' => 'required|numeric', 'tax_withheld' => 'required|numeric', 'prior_payments' => 'required|numeric']);
+        foreach (['gross_income', 'other_income', 'current_withheld', 'tax_withheld', 'prior_payments'] as $field) { if (is_numeric($values[$field]) && (float) $values[$field] < 0) { $validator->addError($field, 'Amount cannot be negative.'); } }
+        if (!$validator->passes()) { $this->renderFreelancerForm($profile, $values, $validator->errors()); return; }
+        $quarter = (int) $values['quarter'];
+        if (!$percentage && !$annual && $quarter > 1 && $this->returns->findPracticeForm((int) $profile['id'], (int) $values['tax_year'], $quarter - 1, '1701Q') === null) { $this->flash('warning', 'File the previous quarterly income return first.'); $this->redirect('index.php?r=tax/freelancer&quarter=' . $quarter); }
+        $due = $annual ? ((int) $values['tax_year'] + 1) . '-04-15' : ($percentage ? $this->rules->deadlines()['percentage_tax']['quarters']['Q' . $quarter] : $this->rules->deadlines()['quarterly']['quarters']['Q' . $quarter]);
+        $values['profile_id'] = (int) $profile['id'];
+        $values['sim_date'] = (string) $profile['sim_date'];
+        $values['due_date'] = $annual ? $due : (($percentage && $quarter === 4 ? (int) $values['tax_year'] + 1 : (int) $values['tax_year']) . '-' . $due);
+        try { $result = $this->freelancerProcess->submit($values); }
+        catch (InvalidArgumentException $exception) { $this->renderFreelancerForm($profile, $values, ['gross_income' => $exception->getMessage()]); return; }
+        if (!$result['success']) { $this->flash('warning', $result['message']); $this->redirect('index.php?r=tax/index'); }
+        $this->flash('success', $result['message']);
+        $this->redirect('index.php?r=tax/show&id=' . $result['id']);
+    }
+
+    // Reads submitted self-employed form values.
+    private function freelancerInputValues(bool $percentage, bool $annual = false): array
+    {
+        $quarter = $this->post('quarter', '1');
+        $withheld = $this->post('current_withheld', $this->post('tax_withheld'));
+        return ['tax_year' => $this->post('tax_year'), 'quarter' => $annual ? '0' : $quarter, 'form_type' => $annual ? '1701-MS' : ($percentage ? '2551Q' : '1701Q'), 'tax_option' => $this->post('tax_option', 'graduated'), 'gross_income' => $this->post('gross_income'), 'other_income' => $this->post('other_income'), 'prior_taxable_income' => $this->post('prior_taxable_income', '0'), 'prior_gross_income' => $this->post('prior_gross_income', '0'), 'prior_other_income' => $this->post('prior_other_income', '0'), 'current_withheld' => $withheld, 'tax_withheld' => $this->post('tax_withheld', $withheld), 'prior_payments' => $this->post('prior_payments')];
+    }
+
+    // Rebuilds cumulative values from this profile's saved prior returns.
+    private function addQuarterCredits(array $profile, array &$values, bool $percentage, bool $annual): void
+    {
+        if ($percentage || $annual) { return; }
+        $quarter = (int) $values['quarter'];
+        $rows = $this->returns->forYearAndForm((int) $profile['id'], (int) $values['tax_year'], '1701Q');
+        $priorTaxable = 0.0;
+        $priorGross = 0.0;
+        $priorWithheld = 0.0;
+        $priorOther = 0.0;
+        foreach ($rows as $row) {
+            if ((int) $row['quarter'] < $quarter) {
+                $priorTaxable = (float) $row['taxable_income'];
+                $priorGross += (float) $row['gross_income'];
+                $priorWithheld += (float) $row['tax_withheld'];
+                if (($profile['tax_option'] ?? '') === 'eight_percent') { $priorOther = max($priorOther, (float) $row['taxable_income'] + (float) $this->rules->freelancerIncomeTax()['eight_percent_reduction'] - $priorGross); }
+            }
+        }
+        $values['prior_taxable_income'] = (string) $priorTaxable;
+        $values['prior_gross_income'] = (string) $priorGross;
+        $values['prior_other_income'] = (string) max(0, $priorOther);
+        $values['tax_withheld'] = (string) ($priorWithheld + (float) $values['current_withheld']);
+    }
+
+    // Shows the self-employed form with errors and retained values.
+    private function renderFreelancerForm(array $profile, array $values, array $errors): void
+    {
+        $percentage = $values['form_type'] === '2551Q';
+        $this->render('tax/freelancer', ['title' => $percentage ? 'Quarterly percentage tax' : 'Freelancer quarterly income tax', 'profile' => $profile, 'values' => $values, 'errors' => $errors, 'percentage' => $percentage, 'verifiedOn' => $this->rules->freelancerIncomeTax()['verified_on']]);
+    }
+
+    // Blocks employee personas from self-employed pages.
+    private function requireSelfEmployed(array $profile): void
+    {
+        if ($profile['taxpayer_type'] === 'employee') { http_response_code(403); $this->render('errors/403', ['title' => 'Forbidden', 'message' => 'Self-employed income tax practice is available only for freelancer or business-owner personas.']); exit; }
+    }
+
+    // Provides the profile model for an owned option update.
+    private function profilesForOptions(): TaxpayerProfileModel
+    {
+        return new TaxpayerProfileModel();
     }
 }

@@ -88,4 +88,18 @@ class EventLogger
         $label = $amount < 0 ? 'overpayment' : 'amount payable';
         $this->events->log($profileId, 'tax_return_filed', 'Filed the employee practice return for tax year ' . $taxYear . '; ' . $label . ': PHP ' . number_format(abs($amount), 2) . '.', $simDate);
     }
+
+    // Adds a self-employed tax return to the persona timeline.
+    public function freelancerTaxFiled(int $profileId, string $form, int $taxYear, int $quarter, float $amount, string $simDate): void
+    {
+        $period = $quarter === 0 ? 'annual' : 'Q' . $quarter;
+        $this->events->log($profileId, 'tax_return_filed', 'Filed self-employed Form ' . $form . ' for ' . $period . ' ' . $taxYear . '; amount payable: PHP ' . number_format($amount, 2) . '.', $simDate);
+    }
+
+    // Records a self-employed tax option selection.
+    public function taxOptionSelected(int $profileId, string $option, int $taxYear, string $simDate): void
+    {
+        $label = $option === 'eight_percent' ? '8% option' : 'graduated rates';
+        $this->events->log($profileId, 'tax_option_selected', 'Selected ' . $label . ' for tax year ' . $taxYear . '.', $simDate);
+    }
 }

@@ -1,13 +1,14 @@
 <div class="page-heading">
-    <div><p class="eyebrow">Tax practice</p><h1>Income tax returns</h1><p class="text-secondary">Practice filing an annual employee return using fictional persona data.</p></div>
+<div><p class="eyebrow">Tax practice</p><h1>Income tax returns</h1><p class="text-secondary">Practice filing tax returns using fictional persona data.</p></div>
 </div>
+<?php if ($profile['taxpayer_type'] !== 'employee'): ?><div class="card app-card mb-4"><div class="card-body"><h2 class="h5">Self-employed tax path</h2><p>Current option: <?= e(($profile['tax_option'] ?? 'graduated') === 'eight_percent' ? '8% option' : 'Graduated rates') ?>.</p><a class="btn btn-outline-primary" href="index.php?r=tax/option">Compare / choose option</a> <?php for ($quarter = 1; $quarter <= 3; $quarter++): ?><a class="btn btn-primary" href="index.php?r=tax/freelancer&amp;quarter=<?= $quarter ?>">Prepare Q<?= $quarter ?> income return</a> <?php endfor; ?><a class="btn btn-outline-primary" href="index.php?r=tax/freelancer/annual">Prepare annual reconciliation</a><?php if (($profile['tax_option'] ?? 'graduated') !== 'eight_percent'): ?> <?php for ($quarter = 1; $quarter <= 4; $quarter++): ?><a class="btn btn-outline-secondary" href="index.php?r=tax/percentage&amp;quarter=<?= $quarter ?>">Prepare Q<?= $quarter ?> percentage tax</a> <?php endfor; ?><?php endif; ?></div></div><?php endif; ?>
 <div class="card app-card mb-4"><div class="card-body">
     <h2 class="h5">Employee path: BIR Form 1700</h2>
     <p>Form 1700 is for purely compensation income. Substituted filing is available only when all applicable requirements are met; one Philippine employer and correctly withheld tax are key conditions, and other employer, certificate, and spouse conditions can apply. This simulator still lets you practice the return calculation.</p>
     <?php if ($profile['taxpayer_type'] === 'employee'): ?>
         <a class="btn btn-primary" href="index.php?r=tax/employee">Prepare employee annual return</a>
     <?php else: ?>
-        <p class="mb-0 text-secondary">Employee filing is available after you choose the employee persona.</p>
+        <p class="mb-0 text-secondary">Employee filing is not available for this persona.</p>
     <?php endif; ?>
 </div></div>
 <h2 class="h4">Your practice returns</h2>

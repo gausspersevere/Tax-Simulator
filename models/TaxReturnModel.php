@@ -47,6 +47,24 @@ class TaxReturnModel extends BaseModel
         return $this->fetchOne('SELECT * FROM "tax_returns" WHERE profile_id = ? AND tax_year = ? AND form_type = ? LIMIT 1', [$profileId, $taxYear, $formType]);
     }
 
+    // Lists filed returns for a profile, year, and form.
+    public function forYearAndForm(int $profileId, int $taxYear, string $formType): array
+    {
+        return $this->fetchAll('SELECT * FROM "tax_returns" WHERE profile_id = ? AND tax_year = ? AND form_type = ? ORDER BY quarter', [$profileId, $taxYear, $formType]);
+    }
+
+    // Finds one filed quarterly or annual form.
+    public function findPracticeForm(int $profileId, int $taxYear, int $quarter, string $formType): ?array
+    {
+        return $this->fetchOne('SELECT * FROM "tax_returns" WHERE profile_id = ? AND tax_year = ? AND quarter = ? AND form_type = ? LIMIT 1', [$profileId, $taxYear, $quarter, $formType]);
+    }
+
+    // Saves an income or percentage tax practice return.
+    public function fileFreelancerReturn(int $profileId, int $taxYear, int $quarter, string $periodType, string $formType, string $taxType, string $taxOption, array $result, string $dueDate, string $filedDate): int
+    {
+        return $this->insert(['profile_id' => $profileId, 'tax_year' => $taxYear, 'period_type' => $periodType, 'quarter' => $quarter, 'form_type' => $formType, 'tax_type' => $taxType, 'tax_option' => $taxOption, 'gross_income' => $result['gross_income'], 'deductions' => $result['deductions'] ?? 0, 'taxable_income' => $result['taxable_income'] ?? $result['gross_income'], 'tax_due' => $result['tax_due'], 'tax_withheld' => $result['period_tax_withheld'] ?? $result['tax_withheld'] ?? 0, 'prior_payments' => $result['prior_payments'] ?? 0, 'amount_payable' => $result['amount_payable'] ?? $result['tax_due'], 'status' => 'filed', 'due_date' => $dueDate, 'filed_sim_date' => $filedDate]);
+    }
+
     // Saves the calculated employee return.
     public function fileEmployeeReturn(int $profileId, int $taxYear, array $result, string $dueDate, string $filedDate): int
     {

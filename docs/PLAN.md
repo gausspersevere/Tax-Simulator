@@ -1,6 +1,6 @@
 # Practice Tax Simulator — Full Project Plan
 
-**Status:** M2, M2.5, and M3 implemented and approved.
+**Status:** M2, M2.5, and M3 implemented and approved; M4 implemented and awaiting approval.
 **Last updated:** 2026-12-03
 
 ## Model foundation review (2026-12-02)
@@ -36,7 +36,7 @@
 | M2 — TIN application CRUD, checklist, approval | **Implemented — approved** |
 | M2.5 — Guided BIR Form 1901/1902 practice form | **Implemented — approved** |
 | M3 — Employee income tax | **Implemented — approved** |
-| M4 — Freelancer tax | Planned |
+| M4 — Freelancer tax | **Implemented — awaiting approval** |
 | M5 — Payments, penalties, notices | Planned |
 | M6A — Mistake/recovery cases | Planned |
 | M6B — Expansion module | Planned |

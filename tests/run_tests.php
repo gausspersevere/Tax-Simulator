@@ -9,6 +9,8 @@ require_once __DIR__ . '/../services/TinGenerator.php';
 require_once __DIR__ . '/../services/FilingProcess.php';
 require_once __DIR__ . '/../services/TinApplicationProcess.php';
 require_once __DIR__ . '/../services/EmployeeTaxCalculator.php';
+require_once __DIR__ . '/../services/FreelancerTaxCalculator.php';
+require_once __DIR__ . '/../services/PercentageTaxCalculator.php';
 
 // A very small test runner. No PHPUnit and no closures.
 class TestRunner
@@ -48,6 +50,22 @@ class TestRunner
 }
 
 $test = new TestRunner();
+
+$taxRules = new TaxRules();
+$freelancerTax = new FreelancerTaxCalculator($taxRules);
+$freelancerResult = $freelancerTax->computeTax(['gross_income' => 150000, 'other_income' => 0, 'tax_option' => 'eight_percent']);
+// (PHP 150,000 - PHP 250,000) is floored at zero, so 8% tax due is PHP 0.
+$test->assertEquals(0.0, $freelancerResult['tax_due'], 'The 8% option applies its PHP 250,000 reduction.');
+$graduatedResult = $freelancerTax->computeTax(['gross_income' => 600000, 'tax_option' => 'graduated']);
+// OSD is PHP 240,000; taxable income is PHP 360,000; tax is 15% of PHP 110,000 = PHP 16,500.
+$test->assertEquals(16500.0, $graduatedResult['tax_due'], 'Graduated income tax applies 40% OSD and the correct bracket.');
+$creditResult = $freelancerTax->computeTax(['gross_income' => 600000, 'tax_option' => 'graduated', 'tax_withheld' => 1000, 'prior_payments' => 2500]);
+// PHP 16,500 tax due - PHP 1,000 withheld - PHP 2,500 prior payment = PHP 13,000 payable.
+$test->assertEquals(13000.0, $creditResult['amount_payable'], 'Freelancer income tax credits withholding and prior payments.');
+$percentageTax = new PercentageTaxCalculator($taxRules);
+$percentageResult = $percentageTax->computeTax(['gross_income' => 100000]);
+// PHP 100,000 quarterly gross receipts x 3% = PHP 3,000 percentage tax.
+$test->assertEquals(3000.0, $percentageResult['tax_due'], 'Percentage tax uses the verified 3% rate.');
 
 $validator = new Validator();
 $valid = $validator->check([
@@ -127,7 +145,7 @@ $test->assertEquals('&lt;script&gt;', e('<script>'), 'e() escapes HTML special c
 $test->assertEquals('&quot;quoted&quot;', e('"quoted"'), 'e() escapes double quotes.');
 
 $taxRules = new TaxRules();
-$test->assertEquals('2026-12-02', $taxRules->verifiedOn(), 'The tax rules were last verified on 2026-12-02.');
+$test->assertEquals('2026-12-03', $taxRules->verifiedOn(), 'The tax rules were last verified on 2026-12-03.');
 
 $employeeTax = new EmployeeTaxCalculator($taxRules);
 $employeeResult = $employeeTax->computeTax(['gross_income' => 480000, 'thirteenth_month' => 30000, 'contributions' => 24000, 'tax_withheld' => 12000]);

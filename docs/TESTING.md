@@ -439,3 +439,37 @@ The explanations are inline HTML disclosures and do not require JavaScript or a 
 | 3 | Complete TIN registration | TIN registration shows Registered; income tax remains Not filed until a return is filed. |
 | 4 | File the employee practice return | Income tax shows Filed for the return's tax year while TIN registration remains Registered. |
 | 5 | As a second student, select a persona without filing anything | That student's dashboard shows only that student's own TIN and income tax statuses. |
+
+## M4 — Freelancer tax
+
+### Setup
+
+M4 uses existing `tax_returns`, `taxpayer_profiles`, and `persona_events` columns.
+No schema re-import or upgrade is required. Run `php tests/run_tests.php` before
+the browser checks.
+
+### Browser checks
+
+Use a freelancer persona (Paolo) and a business-owner persona (Liza), plus a second
+student account for ownership checks.
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | Open `index.php?r=tax/index` as Paolo | Self-employed tools appear: tax option, Q1-Q3 income returns, annual reconciliation, and Q1-Q4 percentage tax. Rules verification date is visible on the option and forms. |
+| 2 | Open `index.php?r=tax/option` | Graduated/OSD and 8% explanations appear with a comparison using preset income. 8% is disabled for an ineligible/VAT persona. |
+| 3 | Save the 8% option before May 15 in simulated Q1 | The profile option updates. A simulated date after May 15 blocks option changes. |
+| 4 | Prepare and preview Q1 Form 1701Q | The reduction is PHP 250,000 under 8%; graduated uses 40% OSD. Inputs have inline explanations. |
+| 5 | File Q1, then open Q2 and Q3 | Q2/Q3 show cumulative taxable income and prior-quarter withholding credits. Q2 cannot be filed before Q1; Q3 cannot be filed before Q2. |
+| 6 | Attempt the 8% option with cumulative gross above PHP 3,000,000 | Preview is blocked with the eligibility explanation. |
+| 7 | Switch to a graduated non-VAT persona and prepare a 2551Q | 3% of quarterly gross receipts is shown; Q4 due date falls in January of the next year. Percentage tax is hidden/blocked for 8% and VAT personas. |
+| 8 | File the annual Form 1701-MS practice return | Full-year income is calculated and entered withholding plus earlier payments are credited; result appears under the return list. |
+| 9 | Refresh after filing a return | No second row/event is created; the same profile/year/quarter/form is blocked. |
+| 10 | As another student, open the filed return with its id at `index.php?r=tax/show&id=<id>` | 404. |
+| 11 | Open `tax/freelancer/preview`, `tax/freelancer/file`, or `tax/percentage/file` with GET | 405. Logged-out users go to login; employee personas receive 403 on self-employed pages. |
+
+### What could not be tested here
+
+- The browser workflow and PostgreSQL transaction/ownership path need to be walked
+  in Laragon by the user. Calculator arithmetic and PHP syntax are checked in CLI.
+- Automatic switch to graduated rates after exceeding the 8% threshold, itemized
+  deductions, and M5 payment posting are outside the M4 simulation.

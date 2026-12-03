@@ -66,6 +66,12 @@ class TaxpayerProfileModel extends BaseModel
         return $this->execute($sql, [$simDate, $profileId, $userId]) > 0;
     }
 
+    // Saves a self-employed tax option for the owned profile.
+    public function updateTaxOptionOwned(int $profileId, int $userId, string $option): bool
+    {
+        return $this->execute('UPDATE "taxpayer_profiles" SET tax_option = ?, updated_at = NOW() WHERE id = ? AND user_id = ?', [$option, $profileId, $userId]) > 0;
+    }
+
     public function deleteForUser(int $userId): bool
     {
         $sql = 'DELETE FROM "taxpayer_profiles" WHERE user_id = ?';
