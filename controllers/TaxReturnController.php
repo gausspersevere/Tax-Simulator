@@ -61,6 +61,7 @@ class TaxReturnController extends BaseController
         $profile = $this->profileOrRedirect();
         if ($profile === null) { return; }
         $this->requireSelfEmployed($profile);
+        $this->requireRegisteredPracticeTin($profile);
         $year = (int) substr((string) $profile['sim_date'], 0, 4);
         $quarter = (int) $this->query('quarter', '1');
         if ($quarter < 1 || $quarter > 3) { $this->notFound('Quarter not found.'); }
@@ -92,6 +93,7 @@ class TaxReturnController extends BaseController
         $profile = $this->profileOrRedirect();
         if ($profile === null) { return; }
         $this->requireSelfEmployed($profile);
+        $this->requireRegisteredPracticeTin($profile);
         $year = (int) substr((string) $profile['sim_date'], 0, 4);
         $withheld = (float) $profile['annual_tax_withheld'];
         foreach ($this->returns->forYearAndForm((int) $profile['id'], $year, '1701Q') as $row) { $withheld = max($withheld, (float) $row['tax_withheld']); }
@@ -172,6 +174,7 @@ class TaxReturnController extends BaseController
         $profile = $this->profileOrRedirect();
         if ($profile === null) { return; }
         $this->requireSelfEmployed($profile);
+        $this->requireRegisteredPracticeTin($profile);
         if (!empty($profile['is_vat_registered']) || ($profile['tax_option'] ?? '') === 'eight_percent') { $this->flash('warning', 'Percentage tax is available only on the non-VAT graduated path.'); $this->redirect('index.php?r=tax/index'); }
         $quarter = (int) $this->query('quarter', '1');
         if ($quarter < 1 || $quarter > 4) { $this->notFound('Quarter not found.'); }
@@ -186,6 +189,7 @@ class TaxReturnController extends BaseController
         $profile = $this->profileOrRedirect();
         if ($profile === null) { return; }
         $this->requireEmployee($profile);
+        $this->requireRegisteredPracticeTin($profile);
         $year = (int) substr((string) $profile['sim_date'], 0, 4);
         $values = [
             'tax_year' => (string) $year,
@@ -203,6 +207,7 @@ class TaxReturnController extends BaseController
         $profile = $this->profileOrRedirect();
         if ($profile === null) { return; }
         $this->requireEmployee($profile);
+        $this->requireRegisteredPracticeTin($profile);
         $values = $this->inputValues();
         $validator = new Validator();
         $validator->check($values, [
@@ -241,6 +246,7 @@ class TaxReturnController extends BaseController
         $profile = $this->profileOrRedirect();
         if ($profile === null) { return; }
         $this->requireEmployee($profile);
+        $this->requireRegisteredPracticeTin($profile);
         $values = $this->inputValues();
         $validator = new Validator();
         $validator->check($values, ['tax_year' => 'required|integer', 'gross_income' => 'required|numeric', 'thirteenth_month' => 'required|numeric', 'contributions' => 'required|numeric', 'tax_withheld' => 'required|numeric']);
@@ -312,6 +318,7 @@ class TaxReturnController extends BaseController
         $profile = $this->profileOrRedirect();
         if ($profile === null) { return; }
         $this->requireSelfEmployed($profile);
+        $this->requireRegisteredPracticeTin($profile);
         $values = $this->freelancerInputValues($percentage, $annual);
         $values['tax_option'] = (string) ($profile['tax_option'] ?? 'graduated');
         $values['is_vat_registered'] = !empty($profile['is_vat_registered']);
@@ -339,6 +346,7 @@ class TaxReturnController extends BaseController
         $profile = $this->profileOrRedirect();
         if ($profile === null) { return; }
         $this->requireSelfEmployed($profile);
+        $this->requireRegisteredPracticeTin($profile);
         $values = $this->freelancerInputValues($percentage, $annual);
         $values['tax_option'] = (string) ($profile['tax_option'] ?? 'graduated');
         $values['is_vat_registered'] = !empty($profile['is_vat_registered']);
@@ -406,6 +414,14 @@ class TaxReturnController extends BaseController
     private function requireSelfEmployed(array $profile): void
     {
         if ($profile['taxpayer_type'] === 'employee') { http_response_code(403); $this->render('errors/403', ['title' => 'Forbidden', 'message' => 'Self-employed income tax practice is available only for freelancer or business-owner personas.']); exit; }
+    }
+
+    // Sends unregistered personas to the tax page with a TIN registration link.
+    private function requireRegisteredPracticeTin(array $profile): void
+    {
+        if (!empty($profile['practice_tin'])) { return; }
+        $this->flash('warning', 'Complete TIN registration and receive a Practice TIN before preparing or filing a tax return.');
+        $this->redirect('index.php?r=tax/index');
     }
 
     // Provides the profile model for an owned option update.

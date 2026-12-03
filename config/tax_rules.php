@@ -32,6 +32,10 @@ return [
                 'url' => 'https://efps.bir.gov.ph/efps-war/EFPSWeb_war/help/help1700_v2.html',
             ],
             [
+                'label' => 'BIR Form 1902 registration timing',
+                'url' => 'https://www.bir.gov.ph/bir-forms?idTag=BIR1902',
+            ],
+            [
                 'label' => 'BIR Citizen\'s Charter (2026 Edition)',
                 'url' => 'https://bir-cdn.bir.gov.ph/BIR/pdf/BIR%20Citizen%27s%20Charter%20(2026%20Edition)%20final.pdf',
             ],
@@ -73,6 +77,17 @@ return [
             ],
         ],
         'notes' => 'M1 uses verified income-tax and percentage-tax deadlines. M2 adds TIN requirements. M3 adds employee income tax. M4 adds self-employed income tax and percentage tax. M5 adds verified late surcharges and practice notices/payments; interest is not calculated. See each rule group for sources and effective dates.',
+    ],
+
+    'tin_before_return' => [
+        'source_urls' => [
+            'https://www.bir.gov.ph/bir-forms?idTag=BIR1902',
+            'https://efps.bir.gov.ph/EFPSWeb_war/forms2013Version/1701/includes/1701_help.html',
+            'https://bir-cdn.bir.gov.ph/BIR/pdf/1701-MS%20Guide%20August%202024%20ENCS_Final.pdf',
+        ],
+        'effective_from' => 'Current BIR form instructions; no separate effective date is stated on the cited pages.',
+        'verified_on' => '2026-12-03',
+        'notes' => 'BIR Form 1902 registration timing says employee registration is due within 10 days of employment, or before tax payment or filing a return. BIR Form 1701 and 1701-MS instructions direct a taxpayer without a TIN to apply before filing. To teach this sequence, the simulator requires an issued Practice TIN before opening or filing any practice return.',
     ],
 
     'penalties' => [

@@ -31,6 +31,10 @@ class TaxReturnProcess extends FilingProcess
     public function submit(array $input): array
     {
         $profileId = (int) $input['profile_id'];
+        $profile = $this->profiles->find($profileId);
+        if ($profile === null || empty($profile['practice_tin'])) {
+            return ['success' => false, 'message' => 'Complete TIN registration and receive a Practice TIN before filing a tax return.'];
+        }
         $year = (int) $input['tax_year'];
         $result = $this->calculator->computeTax($input);
         $dueDate = ($year + 1) . '-04-15';

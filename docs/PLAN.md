@@ -281,7 +281,7 @@ I will not use any rate, bracket, deadline, penalty percentage, or form requirem
 
 **Risks:** tax table/effective date, 13th-month cap, mandatory contributions, substituted filing, deduction assumptions, rounding; verify before coding.
 
-**Status (2026-12-02):** Implemented. Employee Form 1700 practice filing uses the tax rates effective 2023 onward, applies the PHP 90,000 13th-month/other-benefit cap, subtracts employee mandatory contributions, and credits withholding. Expandable term explanations now appear on the form, preview, return list, and filed result. The dashboard derives and displays TIN registration and income tax filing statuses separately. The existing schema is used; no database migration is needed. See `docs/agent-log.md` and `docs/TESTING.md`.
+**Status (2026-12-02; integration follow-up 2026-12-03):** Implemented. Employee Form 1700 practice filing uses the tax rates effective 2023 onward, applies the PHP 90,000 13th-month/other-benefit cap, subtracts employee mandatory contributions, and credits withholding. Expandable term explanations now appear on the form, preview, return list, and filed result. The dashboard derives and displays TIN registration and income tax filing statuses separately. Employee and self-employed tax routes now require an issued Practice TIN before form preparation, preview, or filing. The existing schema is used; no database migration is needed. See `docs/agent-log.md` and `docs/TESTING.md`.
 
 ### M4 — Freelancer/self-employed tax
 
@@ -293,7 +293,7 @@ I will not use any rate, bracket, deadline, penalty percentage, or form requirem
 
 **Routes:** `tax/option` GET/POST; `tax/freelancer` GET; `tax/quarterly` GET; `tax/quarterly/preview` POST; `tax/quarterly/file` POST; `tax/annual` GET; `tax/annual/preview` POST; `tax/annual/file` POST; optional `tax/percentage` GET/POST. All student.
 
-**How to check:** freelancer chooses 8% or graduated; Q1/Q2/Q3 cumulative computation; prior payments credited; annual reconciliation; percentage tax shown for graduated/non-VAT if included; duplicate quarter/form blocked; option deadline enforced; ownership 404.
+**How to check:** freelancer completes TIN registration before tax preparation; freelancer chooses 8% or graduated; Q1/Q2/Q3 cumulative computation; prior payments credited; annual reconciliation; percentage tax shown for graduated/non-VAT if included; duplicate quarter/form blocked; option deadline enforced; ownership 404.
 
 **Tests:** hand-calculated 8% and graduated examples; quarterly crediting; annual reconciliation; zero/negative/overpayment; percentage tax; rules provenance.
 

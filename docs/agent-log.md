@@ -380,3 +380,31 @@
   deduplication, and forced rollback still require the Laragon checklist in
   `docs/TESTING.md`.
 - The user plans final adjustments after M5 and will provide those after this milestone.
+
+## 2026-12-03 - Require TIN registration before tax filing
+
+### Decisions
+
+- Require an issued Practice TIN before employee, freelancer, annual income-tax, or
+  percentage-tax forms can be prepared, previewed, or filed.
+- The tax index explains the prerequisite and links to the TIN registration page; direct
+  GET/POST route access is also checked server-side, and both filing processes enforce it.
+- Existing filed returns remain available to view. No schema change is needed because
+  `taxpayer_profiles.practice_tin` already records whether a Practice TIN was issued.
+
+### Rule source
+
+- BIR Form 1902 registration timing: `https://www.bir.gov.ph/bir-forms?idTag=BIR1902`;
+  the current BIR page says registration is due within 10 days from employment or
+  before tax payment or filing a return. BIR Form 1701 instructions:
+  `https://efps.bir.gov.ph/EFPSWeb_war/forms2013Version/1701/includes/1701_help.html`;
+  and Form 1701-MS instructions:
+  `https://bir-cdn.bir.gov.ph/BIR/pdf/1701-MS%20Guide%20August%202024%20ENCS_Final.pdf`
+  direct taxpayers without a TIN to apply before filing. Verified 2026-12-03. The
+  cited pages do not state a separate effective date for this requirement.
+
+### Verification
+
+- Added Laragon checks for an unregistered employee being blocked from form, preview,
+  and file routes, followed by successful access after Practice TIN issuance. The same
+  prerequisite is noted for M4 freelancer filing. No database re-import is required.

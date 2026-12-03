@@ -399,17 +399,19 @@ Use two student accounts. Give student A the employee persona and student B any 
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | As student A, open `index.php?r=tax/index`, then choose Prepare employee annual return | Form 1700 opens with fictional persona compensation, 13th-month pay, contributions and withholding prefilled. The rules verification date is visible. |
-| 2 | Preview with defaults | Breakdown shows taxable income PHP 456,000, tax due PHP 33,700, and payable PHP 21,700 for Maya. |
-| 3 | Enter a negative amount and preview | Friendly validation error appears and typed values remain. |
-| 4 | Set 13th-month pay above PHP 90,000 and preview | Only PHP 90,000 is excluded; the excess is taxable. |
-| 5 | File the practice return | Redirects to the result; status becomes filed, profile status becomes tax filed, and a timeline event appears. |
-| 6 | Refresh the result page and return to the form | No duplicate return or event; same-year filing is blocked. |
-| 7 | Open the dashboard | The tax return filed event appears in the timeline. |
-| 8 | As student B, open student A's return with its id in `index.php?r=tax/show&id=<id>` | 404 Page not found. |
-| 9 | With a freelancer/business persona, open `index.php?r=tax/employee` | 403 Forbidden. |
-| 10 | Open `tax/employee/preview` or `tax/employee/file` with GET | 405 Method not allowed. |
-| 11 | Open any `tax/*` route while logged out | Redirected to login. |
+| 1 | As student A with an employee persona and no Practice TIN, open `index.php?r=tax/index` | A notice says TIN registration must be completed first and links to `tin/index`; no new-return button appears. |
+| 2 | Open `tax/employee`, POST to `tax/employee/preview`, and POST to `tax/employee/file` directly | Each request is redirected to `tax/index`; no return or timeline event is created. |
+| 3 | Complete TIN registration, return to `tax/index`, and choose Prepare employee annual return | Form 1700 opens with fictional persona compensation, 13th-month pay, contributions and withholding prefilled. The rules verification date is visible. |
+| 4 | Preview with defaults | Breakdown shows taxable income PHP 456,000, tax due PHP 33,700, and payable PHP 21,700 for Maya. |
+| 5 | Enter a negative amount and preview | Friendly validation error appears and typed values remain. |
+| 6 | Set 13th-month pay above PHP 90,000 and preview | Only PHP 90,000 is excluded; the excess is taxable. |
+| 7 | File the practice return | Redirects to the result; status becomes filed, profile status becomes tax filed, and a timeline event appears. |
+| 8 | Refresh the result page and return to the form | No duplicate return or event; same-year filing is blocked. |
+| 9 | Open the dashboard | The tax return filed event appears in the timeline. |
+| 10 | As student B, open student A's return with its id in `index.php?r=tax/show&id=<id>` | 404 Page not found. |
+| 11 | With a freelancer/business persona, open `index.php?r=tax/employee` | 403 Forbidden. |
+| 12 | Open `tax/employee/preview` or `tax/employee/file` with GET | 405 Method not allowed. |
+| 13 | Open any `tax/*` route while logged out | Redirected to login. |
 
 ### Manual checks not run here
 
@@ -452,6 +454,10 @@ the browser checks.
 
 Use a freelancer persona (Paolo) and a business-owner persona (Liza), plus a second
 student account for ownership checks.
+
+Before filing tests, use an unregistered persona to confirm the tax page directs the
+student to TIN registration and blocks direct form, preview, and file routes. Complete
+TIN registration, then continue the filing checks below.
 
 | # | Step | Expected result |
 |---|---|---|
