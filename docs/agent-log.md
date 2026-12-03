@@ -297,3 +297,7 @@
 - `php tests/run_tests.php` passed: 91 passed, 0 failed.
 - `git diff --check` passed.
 - Live profile and return states need browser testing against the user's Laragon database.
+
+## 2026-12-03 - M2 through M3 approval
+
+- The user approved M2, M2.5, and M3. Updated their status in `docs/PLAN.md`.
