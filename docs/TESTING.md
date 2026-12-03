@@ -429,3 +429,13 @@ Use two student accounts. Give student A the employee persona and student B any 
 | 5 | Use the disclosure controls with a keyboard | Tab to a “What does this mean?” summary and press Enter or Space to expand/collapse its explanation. |
 
 The explanations are inline HTML disclosures and do not require JavaScript or a database change.
+
+### Separate dashboard process statuses
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | Log in with a student who has selected an employee persona but has not started either process | Dashboard shows separate TIN registration and income tax statuses; both show that they have not started/been filed. |
+| 2 | Start a TIN draft | TIN registration shows Draft application while income tax still shows Not filed for the simulated tax year. |
+| 3 | Complete TIN registration | TIN registration shows Registered; income tax remains Not filed until a return is filed. |
+| 4 | File the employee practice return | Income tax shows Filed for the return's tax year while TIN registration remains Registered. |
+| 5 | As a second student, select a persona without filing anything | That student's dashboard shows only that student's own TIN and income tax statuses. |

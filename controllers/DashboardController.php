@@ -4,6 +4,8 @@ require_once __DIR__ . '/../core/BaseController.php';
 require_once __DIR__ . '/../models/PersonaModel.php';
 require_once __DIR__ . '/../models/TaxpayerProfileModel.php';
 require_once __DIR__ . '/../models/PersonaEventModel.php';
+require_once __DIR__ . '/../models/TinApplicationModel.php';
+require_once __DIR__ . '/../models/TaxReturnModel.php';
 require_once __DIR__ . '/../services/TaxRules.php';
 require_once __DIR__ . '/../services/DeadlineCalculator.php';
 require_once __DIR__ . '/../services/EventLogger.php';
@@ -18,11 +20,15 @@ class DashboardController extends BaseController
     private SimClock $clock;
     private TaxRules $taxRules;
     private PersonaModel $personas;
+    private TinApplicationModel $tinApplications;
+    private TaxReturnModel $taxReturns;
 
     public function __construct(Auth $auth, Session $session)
     {
         parent::__construct($auth, $session);
         $this->personas = new PersonaModel();
+        $this->tinApplications = new TinApplicationModel();
+        $this->taxReturns = new TaxReturnModel();
         $this->profiles = new TaxpayerProfileModel();
         $this->events = new PersonaEventModel();
         $this->taxRules = new TaxRules();
@@ -47,11 +53,43 @@ class DashboardController extends BaseController
             $profile['sim_date']
         );
 
+        $activeTinApplication = $this->tinApplications->findActiveByProfile((int) $profile['id']);
+        $tinApplicationHistory = $this->tinApplications->allForProfile((int) $profile['id']);
+        if (!empty($profile['practice_tin'])) {
+            $tinStatus = 'Registered';
+            $tinStatusClass = 'text-bg-success';
+        } elseif ($activeTinApplication !== null) {
+            $tinStatus = $this->tinApplications->statusLabel($activeTinApplication['status']) . ' application';
+            $tinStatusClass = $activeTinApplication['status'] === 'draft' ? 'text-bg-warning' : 'text-bg-info';
+        } elseif (isset($tinApplicationHistory[0]) && $tinApplicationHistory[0]['status'] === 'rejected') {
+            $tinStatus = 'Rejected - review application';
+            $tinStatusClass = 'text-bg-danger';
+        } else {
+            $tinStatus = 'Not started';
+            $tinStatusClass = 'text-bg-secondary';
+        }
+
+        $simulatedTaxYear = (int) substr((string) $profile['sim_date'], 0, 4);
+        $incomeReturn = $this->taxReturns->findIncomeForYear((int) $profile['id'], $simulatedTaxYear);
+        if ($incomeReturn === null) {
+            $incomeTaxStatus = 'Not filed for tax year ' . $simulatedTaxYear;
+            $incomeTaxStatusClass = 'text-bg-secondary';
+        } else {
+            $incomeTaxStatus = $this->taxReturns->statusLabel($incomeReturn['status'])
+                . ' for tax year ' . $incomeReturn['tax_year'];
+            $incomeTaxStatusClass = $incomeReturn['status'] === 'paid'
+                ? 'text-bg-success'
+                : ($incomeReturn['status'] === 'filed' ? 'text-bg-primary' : 'text-bg-warning');
+        }
+
         $this->render('dashboard/index', [
             'title' => 'Dashboard',
             'profile' => $profile,
             'typeLabel' => $this->personas->typeLabel($profile['taxpayer_type']),
-            'statusLabel' => $this->profiles->statusLabel($profile['status']),
+            'tinStatus' => $tinStatus,
+            'tinStatusClass' => $tinStatusClass,
+            'incomeTaxStatus' => $incomeTaxStatus,
+            'incomeTaxStatusClass' => $incomeTaxStatusClass,
             'taxOptionLabel' => $this->personas->taxOptionLabel($profile['taxpayer_type'], $profile['tax_option']),
             'timeline' => $this->events->recentForProfile((int) $profile['id']),
             'nextDeadlines' => $nextDeadlines,

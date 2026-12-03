@@ -277,3 +277,23 @@
 - `php tests/run_tests.php` passed: 91 passed, 0 failed.
 - `git diff --check` passed.
 - Browser appearance and keyboard behavior require the user's Laragon check.
+
+## 2026-12-03 - Separate TIN and income tax dashboard statuses
+
+### Decisions
+
+- Replaced the dashboard's single profile status badge with two independent displays:
+  TIN registration and income tax return status.
+- TIN status is derived from the profile's Practice TIN and its active owned application.
+  Income tax status comes from an income return for the simulated tax year, scoped to
+  the current profile; when none exists, the dashboard says it is not filed for that year.
+- This avoids changing the overloaded profile status column or database schema.
+
+### Verification
+
+- Added a manual dashboard checklist for the independent TIN and income tax status
+  transitions and student ownership in `docs/TESTING.md`.
+- `php -l` passed on the changed PHP files.
+- `php tests/run_tests.php` passed: 91 passed, 0 failed.
+- `git diff --check` passed.
+- Live profile and return states need browser testing against the user's Laragon database.

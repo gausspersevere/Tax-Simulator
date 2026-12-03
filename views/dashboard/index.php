@@ -1,13 +1,4 @@
 <?php
-$statusClasses = [
-    'no_tin' => 'text-bg-secondary',
-    'tin_pending' => 'text-bg-warning',
-    'tin_registered' => 'text-bg-info',
-    'tax_filed' => 'text-bg-primary',
-    'tax_paid' => 'text-bg-success',
-    'delinquent' => 'text-bg-danger',
-];
-$statusClass = $statusClasses[$profile['status']] ?? 'text-bg-secondary';
 $practiceTin = $profile['practice_tin'] ?? '';
 $eventLabels = [
     'persona_selected' => 'Persona selected',
@@ -52,8 +43,9 @@ $eventLabels = [
     <div class="col-lg-4">
         <div class="card h-100">
             <div class="card-body">
-                <h2 class="h5 mb-3">Profile status</h2>
-                <p class="mb-2">Status: <span class="badge <?= e($statusClass) ?>"><?= e($statusLabel) ?></span></p>
+                <h2 class="h5 mb-3">Process status</h2>
+                <p class="mb-2">TIN registration: <span class="badge <?= e($tinStatusClass) ?>"><?= e($tinStatus) ?></span></p>
+                <p class="mb-2">Income tax: <span class="badge <?= e($incomeTaxStatusClass) ?>"><?= e($incomeTaxStatus) ?></span></p>
                 <p class="mb-2">Practice TIN: <strong><?= e($practiceTin !== '' ? $practiceTin : 'Not issued yet') ?></strong></p>
                 <p class="mb-2">Simulated date: <strong><?= e(date('j F Y', strtotime($profile['sim_date']))) ?></strong></p>
                 <?php if ($practiceTin === ''): ?>

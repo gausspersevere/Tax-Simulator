@@ -17,6 +17,30 @@ class TaxReturnModel extends BaseModel
         return $this->fetchAll('SELECT * FROM "tax_returns" WHERE profile_id = ? ORDER BY tax_year DESC, id DESC', [$profileId]);
     }
 
+    // Finds an income tax return for one profile and tax year.
+    public function findIncomeForYear(int $profileId, int $taxYear): ?array
+    {
+        $sql = 'SELECT * FROM "tax_returns"
+                WHERE profile_id = ? AND tax_type = ? AND tax_year = ?
+                ORDER BY quarter DESC, id DESC
+                LIMIT 1';
+
+        return $this->fetchOne($sql, [$profileId, 'income', $taxYear]);
+    }
+
+    // Returns a readable label for a return status.
+    public function statusLabel(string $status): string
+    {
+        $labels = [
+            'draft' => 'Draft',
+            'filed' => 'Filed',
+            'paid' => 'Paid',
+            'amended' => 'Amended',
+        ];
+
+        return $labels[$status] ?? ucfirst(str_replace('_', ' ', $status));
+    }
+
     // Finds a return for one profile, year, and form.
     public function findForYear(int $profileId, int $taxYear, string $formType): ?array
     {

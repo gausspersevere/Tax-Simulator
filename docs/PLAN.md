@@ -281,7 +281,7 @@ I will not use any rate, bracket, deadline, penalty percentage, or form requirem
 
 **Risks:** tax table/effective date, 13th-month cap, mandatory contributions, substituted filing, deduction assumptions, rounding; verify before coding.
 
-**Status (2026-12-02):** Implemented. Employee Form 1700 practice filing uses the tax rates effective 2023 onward, applies the PHP 90,000 13th-month/other-benefit cap, subtracts employee mandatory contributions, and credits withholding. Expandable term explanations now appear on the form, preview, return list, and filed result. The existing `tax_returns` schema is used; no database migration is needed. See `docs/agent-log.md` for source notes and `docs/TESTING.md` for browser checks.
+**Status (2026-12-02):** Implemented. Employee Form 1700 practice filing uses the tax rates effective 2023 onward, applies the PHP 90,000 13th-month/other-benefit cap, subtracts employee mandatory contributions, and credits withholding. Expandable term explanations now appear on the form, preview, return list, and filed result. The dashboard derives and displays TIN registration and income tax filing statuses separately. The existing schema is used; no database migration is needed. See `docs/agent-log.md` and `docs/TESTING.md`.
 
 ### M4 — Freelancer/self-employed tax
 
