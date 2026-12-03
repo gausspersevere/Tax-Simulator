@@ -6,10 +6,13 @@ require_once __DIR__ . '/../models/TaxpayerProfileModel.php';
 require_once __DIR__ . '/../models/PersonaEventModel.php';
 require_once __DIR__ . '/../models/TinApplicationModel.php';
 require_once __DIR__ . '/../models/TaxReturnModel.php';
+require_once __DIR__ . '/../models/NoticeModel.php';
 require_once __DIR__ . '/../services/TaxRules.php';
 require_once __DIR__ . '/../services/DeadlineCalculator.php';
 require_once __DIR__ . '/../services/EventLogger.php';
 require_once __DIR__ . '/../services/SimClock.php';
+require_once __DIR__ . '/../services/PenaltyCalculator.php';
+require_once __DIR__ . '/../services/NoticeService.php';
 
 // Shows the student persona, status, next deadline, and event timeline.
 class DashboardController extends BaseController
@@ -22,7 +25,9 @@ class DashboardController extends BaseController
     private PersonaModel $personas;
     private TinApplicationModel $tinApplications;
     private TaxReturnModel $taxReturns;
+    private NoticeModel $notices;
 
+    // Creates the models and services used by the dashboard.
     public function __construct(Auth $auth, Session $session)
     {
         parent::__construct($auth, $session);
@@ -33,9 +38,12 @@ class DashboardController extends BaseController
         $this->events = new PersonaEventModel();
         $this->taxRules = new TaxRules();
         $this->deadlines = new DeadlineCalculator($this->taxRules);
-        $this->clock = new SimClock($this->profiles, new EventLogger($this->events), $this->deadlines);
+        $this->notices = new NoticeModel();
+        $noticeService = new NoticeService($this->taxReturns, $this->notices, new PenaltyCalculator($this->taxRules), new EventLogger($this->events));
+        $this->clock = new SimClock($this->profiles, new EventLogger($this->events), $this->deadlines, $noticeService);
     }
 
+    // Shows the student's status, unpaid returns, notices, and timeline.
     public function index(): void
     {
         $profile = $this->currentProfile();
@@ -95,9 +103,12 @@ class DashboardController extends BaseController
             'nextDeadlines' => $nextDeadlines,
             'verifiedOn' => $this->taxRules->verifiedOn(),
             'sources' => $this->taxRules->sources(),
+            'openNotices' => $this->notices->openForProfile((int) $profile['id']),
+            'unpaidReturns' => $this->taxReturns->unpaidForProfile((int) $profile['id']),
         ]);
     }
 
+    // Advances the simulated date and creates overdue notices atomically.
     public function advance(): void
     {
         $profile = $this->currentProfile();
@@ -123,7 +134,8 @@ class DashboardController extends BaseController
                 (int) $userId,
                 $profile['taxpayer_type'],
                 $profile['tax_option'],
-                $profile['sim_date']
+                $profile['sim_date'],
+                (float) $profile['annual_gross_income']
             );
         } catch (LogicException $exception) {
             $this->flash('warning', $exception->getMessage());

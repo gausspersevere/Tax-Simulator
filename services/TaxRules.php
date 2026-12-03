@@ -45,6 +45,12 @@ class TaxRules
         return $this->rules['freelancer_income_tax'] ?? [];
     }
 
+    // Returns verified late surcharge rules and simulator limitations.
+    public function penalties(): array
+    {
+        return $this->rules['penalties'] ?? [];
+    }
+
     public function verifiedOn(): string
     {
         return (string) ($this->rules['meta']['verified_on'] ?? '');

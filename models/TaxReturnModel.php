@@ -17,6 +17,18 @@ class TaxReturnModel extends BaseModel
         return $this->fetchAll('SELECT * FROM "tax_returns" WHERE profile_id = ? ORDER BY tax_year DESC, id DESC', [$profileId]);
     }
 
+    // Lists filed returns that still have a positive balance.
+    public function unpaidForProfile(int $profileId): array
+    {
+        return $this->fetchAll('SELECT * FROM "tax_returns" WHERE profile_id = ? AND status = ? AND amount_payable > 0 ORDER BY due_date, id', [$profileId, 'filed']);
+    }
+
+    // Marks one owned filed return as paid.
+    public function markPaidOwned(int $returnId, int $profileId): bool
+    {
+        return $this->execute('UPDATE "tax_returns" SET status = ?, updated_at = NOW() WHERE id = ? AND profile_id = ? AND status = ?', ['paid', $returnId, $profileId, 'filed']) > 0;
+    }
+
     // Finds an income tax return for one profile and tax year.
     public function findIncomeForYear(int $profileId, int $taxYear): ?array
     {

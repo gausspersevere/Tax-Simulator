@@ -43,6 +43,14 @@
                                href="index.php?r=tin/index">TIN registration</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link <?= is_string($currentRoute) && str_starts_with($currentRoute, 'payment/') ? 'active' : '' ?>"
+                               href="index.php?r=payment/index">Payments</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= is_string($currentRoute) && str_starts_with($currentRoute, 'notice/') ? 'active' : '' ?>"
+                               href="index.php?r=notice/index">Notices</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link <?= $currentRoute === 'persona/index' ? 'active' : '' ?>"
                                href="index.php?r=persona/index">Personas</a>
                         </li>

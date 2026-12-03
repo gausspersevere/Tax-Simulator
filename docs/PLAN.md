@@ -1,6 +1,6 @@
 # Practice Tax Simulator — Full Project Plan
 
-**Status:** M2, M2.5, M3, and M4 implemented and approved.
+**Status:** M2, M2.5, M3, and M4 implemented and approved; M5 implemented and awaiting approval.
 **Last updated:** 2026-12-03
 
 ## Model foundation review (2026-12-02)
@@ -37,7 +37,7 @@
 | M2.5 — Guided BIR Form 1901/1902 practice form | **Implemented — approved** |
 | M3 — Employee income tax | **Implemented — approved** |
 | M4 — Freelancer tax | **Implemented — approved** |
-| M5 — Payments, penalties, notices | Planned |
+| M5 — Payments, penalties, notices | **Implemented — awaiting approval** |
 | M6A — Mistake/recovery cases | Planned |
 | M6B — Expansion module | Planned |
 | M7A — Scenario mode | Planned |
@@ -313,7 +313,7 @@ I will not use any rate, bracket, deadline, penalty percentage, or form requirem
 
 **Tests:** `PenaltyCalculator` hand calculations (before due, after due, EOPT class if applicable, zero); notice deduplication manually with DB; transaction rollback check by forcing an error.
 
-**Risks:** penalty rates/EOPT, compromise penalty, day-count basis, duplicate notices, payment allocation, partial payments/overpayments (likely out of scope; state limitation), transaction integrity.
+**Risks:** penalty rates/EOPT, duplicate notices, payment allocation, transaction integrity. Interest is omitted because the official day-count formula was not verified. Compromise penalties, partial payments, and overpayments are out of scope.
 
 ### M6A — Mistake and recovery cases
 

@@ -48,4 +48,13 @@ return [
     'tax/percentage' => ['TaxReturnController', 'percentage', 'GET', 'student'],
     'tax/percentage/preview' => ['TaxReturnController', 'percentagePreview', 'POST', 'student'],
     'tax/percentage/file' => ['TaxReturnController', 'percentageFile', 'POST', 'student'],
+
+    'payment/index' => ['PaymentController', 'index', 'GET', 'student'],
+    'payment/create' => ['PaymentController', 'create', 'GET', 'student'],
+    'payment/store' => ['PaymentController', 'store', 'POST', 'student'],
+    'payment/show' => ['PaymentController', 'show', 'GET', 'student'],
+
+    'notice/index' => ['NoticeController', 'index', 'GET', 'student'],
+    'notice/show' => ['NoticeController', 'show', 'GET', 'student'],
+    'notice/read' => ['NoticeController', 'read', 'POST', 'student'],
 ];

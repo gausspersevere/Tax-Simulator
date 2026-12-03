@@ -63,8 +63,42 @@ return [
                 'label' => 'BIR 2023 Section 116 amendment and 2551Q deadline',
                 'url' => 'https://bir-cdn.bir.gov.ph/local/pdf/RMC%20No.%2079-2023.pdf',
             ],
+            [
+                'label' => 'BIR EOPT penalties for micro and small taxpayers',
+                'url' => 'https://bir-cdn.bir.gov.ph/BIR/pdf/RMC%20No.%2034-2025%20Annex%20A.pdf',
+            ],
+            [
+                'label' => 'BIR penalties for late filing and payment',
+                'url' => 'https://www.bir.gov.ph/penalties?q=penalties',
+            ],
         ],
-        'notes' => 'M1 uses the verified income-tax and percentage-tax deadlines. M2 adds verified TIN registration requirements. M3 adds employee income tax rules. M4 adds verified self-employed income tax options, deductions, and percentage tax. See each rule group for its sources and effective dates.',
+        'notes' => 'M1 uses verified income-tax and percentage-tax deadlines. M2 adds TIN requirements. M3 adds employee income tax. M4 adds self-employed income tax and percentage tax. M5 adds verified late surcharges and practice notices/payments; interest is not calculated. See each rule group for sources and effective dates.',
+    ],
+
+    'penalties' => [
+        'source_url' => 'https://www.bir.gov.ph/penalties?q=penalties',
+        'supporting_sources' => [
+            'https://bir-cdn.bir.gov.ph/BIR/pdf/RMC%20No.%2034-2025%20Annex%20A.pdf',
+            'https://bir-cdn.bir.gov.ph/BIR/pdf/RR%206-2024%20%28final%29.pdf',
+            'https://bir-cdn.bir.gov.ph/BIR/pdf/flyer-eopt.pdf',
+            'https://www.bsp.gov.ph/Regulations/Issuances/2013/c799.pdf',
+            'https://lawphil.net/statutes/repacts/ra2017/ra_10963_2017.html',
+        ],
+        'effective_from' => '2018-01-01',
+        'verified_on' => '2026-12-03',
+        'regular_surcharge_rate' => 0.25,
+        'regular_surcharge_effective_from' => '2018-01-01',
+        'micro_small_surcharge_rate' => 0.10,
+        'micro_small_surcharge_effective_from' => '2024-01-22',
+        'micro_sales_limit' => 3000000.00,
+        'small_sales_limit' => 20000000.00,
+        'regular_interest_rate' => 0.12,
+        'micro_small_interest_rate' => 0.06,
+        'interest_calculated' => false,
+        'interest_note' => 'The annual interest rates are stated in official sources, but this simulator does not calculate interest because an official day-count formula was not verified. Penalty totals therefore omit interest.',
+        'compromise_calculated' => false,
+        'compromise_note' => 'Compromise penalties are not calculated. They are not automatic civil surcharges and may depend on an accepted compromise and applicable violation schedule.',
+        'notes' => 'Late non-willful filing/payment surcharge is 25% for regular taxpayers and 10% for covered micro/small taxpayers, effective prospectively from 2024-01-22. Micro means gross sales below PHP 3,000,000; small means PHP 3,000,000 to below PHP 20,000,000. This practice simulator applies micro/small treatment only to self-employed personas whose preset annual gross sales are below PHP 20,000,000. It omits interest and compromise penalties.',
     ],
 
     'deadlines' => [

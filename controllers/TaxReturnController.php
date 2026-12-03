@@ -6,6 +6,7 @@ require_once __DIR__ . '/../core/Database.php';
 require_once __DIR__ . '/../models/TaxReturnModel.php';
 require_once __DIR__ . '/../models/TaxpayerProfileModel.php';
 require_once __DIR__ . '/../models/PersonaEventModel.php';
+require_once __DIR__ . '/../models/NoticeModel.php';
 require_once __DIR__ . '/../services/TaxRules.php';
 require_once __DIR__ . '/../services/DeadlineCalculator.php';
 require_once __DIR__ . '/../services/EmployeeTaxCalculator.php';
@@ -14,6 +15,8 @@ require_once __DIR__ . '/../services/TaxReturnProcess.php';
 require_once __DIR__ . '/../services/FreelancerTaxCalculator.php';
 require_once __DIR__ . '/../services/PercentageTaxCalculator.php';
 require_once __DIR__ . '/../services/FreelancerTaxReturnProcess.php';
+require_once __DIR__ . '/../services/PenaltyCalculator.php';
+require_once __DIR__ . '/../services/NoticeService.php';
 
 // Handles employee income tax practice returns.
 class TaxReturnController extends BaseController
@@ -25,6 +28,7 @@ class TaxReturnController extends BaseController
     private FreelancerTaxCalculator $freelancerCalculator;
     private PercentageTaxCalculator $percentageCalculator;
     private FreelancerTaxReturnProcess $freelancerProcess;
+    private PenaltyCalculator $penalties;
 
     // Creates the models and employee filing services.
     public function __construct(Auth $auth, Session $session)
@@ -34,10 +38,13 @@ class TaxReturnController extends BaseController
         $this->rules = new TaxRules();
         $this->calculator = new EmployeeTaxCalculator($this->rules);
         $profiles = new TaxpayerProfileModel();
-        $this->process = new TaxReturnProcess($this->returns, $profiles, new EventLogger(new PersonaEventModel()), $this->calculator);
+        $events = new EventLogger(new PersonaEventModel());
+        $this->penalties = new PenaltyCalculator($this->rules);
+        $noticeService = new NoticeService($this->returns, new NoticeModel(), $this->penalties, $events);
+        $this->process = new TaxReturnProcess($this->returns, $profiles, $events, $this->calculator, $this->penalties, $noticeService);
         $this->freelancerCalculator = new FreelancerTaxCalculator($this->rules);
         $this->percentageCalculator = new PercentageTaxCalculator($this->rules);
-        $this->freelancerProcess = new FreelancerTaxReturnProcess($this->returns, $profiles, new EventLogger(new PersonaEventModel()), $this->freelancerCalculator, $this->percentageCalculator);
+        $this->freelancerProcess = new FreelancerTaxReturnProcess($this->returns, $profiles, $events, $this->freelancerCalculator, $this->percentageCalculator, $this->penalties, $noticeService);
     }
 
     // Lists returns and explains the employee path.
@@ -347,6 +354,8 @@ class TaxReturnController extends BaseController
         $values['profile_id'] = (int) $profile['id'];
         $values['sim_date'] = (string) $profile['sim_date'];
         $values['due_date'] = $annual ? $due : (($percentage && $quarter === 4 ? (int) $values['tax_year'] + 1 : (int) $values['tax_year']) . '-' . $due);
+        $values['taxpayer_type'] = (string) $profile['taxpayer_type'];
+        $values['gross_sales'] = (float) $profile['annual_gross_income'];
         try { $result = $this->freelancerProcess->submit($values); }
         catch (InvalidArgumentException $exception) { $this->renderFreelancerForm($profile, $values, ['gross_income' => $exception->getMessage()]); return; }
         if (!$result['success']) { $this->flash('warning', $result['message']); $this->redirect('index.php?r=tax/index'); }

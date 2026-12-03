@@ -8,6 +8,8 @@ $eventLabels = [
     'tin_draft_deleted' => 'TIN draft deleted',
     'tin_submitted' => 'TIN application submitted',
     'tin_approved' => 'TIN approved',
+    'tax_payment_made' => 'Tax payment made',
+    'overdue_notice_created' => 'Overdue notice created',
 ];
 ?>
 
@@ -119,10 +121,15 @@ $eventLabels = [
     </div>
 </div>
 
+<div class="row g-3 mb-4">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Unpaid filed returns</h2><?php if (count($unpaidReturns) === 0): ?><p class="text-secondary mb-0">No unpaid filed returns.</p><?php else: ?><ul class="mb-0"><?php foreach ($unpaidReturns as $return): ?><li>Form <?= e($return['form_type']) ?> · <?= e((string) $return['tax_year']) ?> · PHP <?= e(number_format((float) $return['amount_payable'], 2)) ?> <a href="index.php?r=payment/create&amp;id=<?= e((string) $return['id']) ?>">Pay</a></li><?php endforeach; ?></ul><?php endif; ?><a class="btn btn-sm btn-outline-primary mt-3" href="index.php?r=payment/index">View payments</a></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Notices <span class="badge text-bg-secondary"><?= count($openNotices) ?></span></h2><?php if (count($openNotices) === 0): ?><p class="text-secondary mb-0">No open notices.</p><?php else: ?><ul class="mb-0"><?php foreach ($openNotices as $notice): ?><li><a href="index.php?r=notice/show&amp;id=<?= e((string) $notice['id']) ?>"><?= e($notice['title']) ?></a> · <?= e(ucfirst($notice['status'])) ?></li><?php endforeach; ?></ul><?php endif; ?><a class="btn btn-sm btn-outline-primary mt-3" href="index.php?r=notice/index">View all notices</a></div></div></div>
+</div>
+
 <div class="card">
     <div class="card-body">
         <h2 class="h5 mb-2">Where these rules come from</h2>
-        <p class="text-secondary small mb-3">Rules last verified: <?= e($verifiedOn) ?>. The simulator uses verified filing deadlines and TIN registration requirements.</p>
+        <p class="text-secondary small mb-3">Rules last verified: <?= e($verifiedOn) ?>. The simulator uses verified filing deadlines, TIN requirements, and late surcharge rates.</p>
         <ul class="small mb-0">
             <?php foreach ($sources as $source): ?>
                 <li class="mb-1">

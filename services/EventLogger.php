@@ -83,17 +83,21 @@ class EventLogger
     }
 
     // Adds the filed annual return to the persona timeline.
-    public function taxReturnFiled(int $profileId, int $taxYear, float $amount, string $simDate): void
+    public function taxReturnFiled(int $profileId, int $taxYear, float $amount, string $simDate, float $surcharge = 0): void
     {
         $label = $amount < 0 ? 'overpayment' : 'amount payable';
-        $this->events->log($profileId, 'tax_return_filed', 'Filed the employee practice return for tax year ' . $taxYear . '; ' . $label . ': PHP ' . number_format(abs($amount), 2) . '.', $simDate);
+        $details = 'Filed the employee practice return for tax year ' . $taxYear . '; ' . $label . ': PHP ' . number_format(abs($amount), 2) . '.';
+        if ($surcharge > 0) { $details .= ' Late surcharge: PHP ' . number_format($surcharge, 2) . '; interest is not calculated.'; }
+        $this->events->log($profileId, 'tax_return_filed', $details, $simDate);
     }
 
     // Adds a self-employed tax return to the persona timeline.
-    public function freelancerTaxFiled(int $profileId, string $form, int $taxYear, int $quarter, float $amount, string $simDate): void
+    public function freelancerTaxFiled(int $profileId, string $form, int $taxYear, int $quarter, float $amount, string $simDate, float $surcharge = 0): void
     {
         $period = $quarter === 0 ? 'annual' : 'Q' . $quarter;
-        $this->events->log($profileId, 'tax_return_filed', 'Filed self-employed Form ' . $form . ' for ' . $period . ' ' . $taxYear . '; amount payable: PHP ' . number_format($amount, 2) . '.', $simDate);
+        $details = 'Filed self-employed Form ' . $form . ' for ' . $period . ' ' . $taxYear . '; amount payable: PHP ' . number_format($amount, 2) . '.';
+        if ($surcharge > 0) { $details .= ' Late surcharge: PHP ' . number_format($surcharge, 2) . '; interest is not calculated.'; }
+        $this->events->log($profileId, 'tax_return_filed', $details, $simDate);
     }
 
     // Records a self-employed tax option selection.
@@ -101,5 +105,17 @@ class EventLogger
     {
         $label = $option === 'eight_percent' ? '8% option' : 'graduated rates';
         $this->events->log($profileId, 'tax_option_selected', 'Selected ' . $label . ' for tax year ' . $taxYear . '.', $simDate);
+    }
+
+    // Adds a practice payment to the persona timeline.
+    public function paymentCompleted(int $profileId, string $reference, float $amount, string $simDate): void
+    {
+        $this->events->log($profileId, 'tax_payment_made', 'Completed practice payment ' . $reference . ' for PHP ' . number_format($amount, 2) . '.', $simDate);
+    }
+
+    // Adds a newly generated overdue notice to the persona timeline.
+    public function noticeCreated(int $profileId, string $form, string $dueDate, string $simDate): void
+    {
+        $this->events->log($profileId, 'overdue_notice_created', 'Overdue notice created for Form ' . $form . ' due ' . $dueDate . '.', $simDate);
     }
 }

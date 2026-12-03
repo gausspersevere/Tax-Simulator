@@ -149,7 +149,9 @@ docs/                      PLAN.md, agent-log.md, TESTING.md
 - M2 does not collect the PHP 30 loose DST, does not simulate BIR review time, and does not support rejected or amended TIN applications.
 - The TIN page shows the real registration timing (10 days for employees, before business commencement for self-employed) but M2 does not reject late applications because the persona has no employment or business-start date.
 - The TIN form stores the applicant name, address, business name, and document checklist. It does not reproduce every field of BIR Forms 1901/1902.
-- M3 and later have no tax filing screens yet; the persona status stays at `tin_registered` after TIN approval.
+- Payments are fictional simulator actions; no bank or BIR gateway is connected. Only full payments are supported, not partial payments or overpayments.
+- Late surcharge is calculated from verified rules. Interest and compromise penalties are not calculated; the payment screen explains this limitation.
+- Freelancer tax practice uses OSD rather than itemized deductions and blocks an ineligible 8% calculation instead of simulating an automatic switch to graduated rates.
 
 ## Documentation
 

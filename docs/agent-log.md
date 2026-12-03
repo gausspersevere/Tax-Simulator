@@ -335,3 +335,48 @@
 - The user approved M4. Updated its status in `docs/PLAN.md`.
 - The user plans to give final adjustments after M5; record those when provided and
   do not treat them as a change request for M4 now.
+
+## 2026-12-03 - M5 payments, penalties, and notices
+
+### Decisions
+
+- Reused the complete M0 `payments` and `notices` tables; no schema change is needed.
+- Added full-balance fictional practice payments only. Partial payments, overpayments,
+  real bank connections, and actual money movement are out of scope.
+- Apply the verified late surcharge: 25% for regular taxpayers and 10% for covered
+  micro/small personas. The simulator classifies employee personas as regular and
+  self-employed personas by the preset annual sales threshold.
+- The user chose to omit interest because the official sources verified annual rates
+  but the official day-count formula was not located. The UI and rules config state
+  that interest is omitted. Compromise penalties are not calculated because they are
+  not an automatic surcharge and depend on applicable violations/compromise.
+- Late filing logs its surcharge in the timeline and creates an overdue notice. A
+  later fast-forward creates one notice per still-unpaid overdue return. Notice
+  generation is in the same transaction as fast-forward or late filing.
+- Payment is all-or-nothing: save payment, mark return paid, resolve its notice, update
+  the profile, and add a timeline event in one transaction.
+
+### Rule sources
+
+- Regular late surcharge: BIR penalties page, `https://www.bir.gov.ph/penalties?q=penalties`;
+  NIRC Section 248 as amended by RA 11976. Effective 2024-01-22 for the covered current
+  rules; verified 2026-12-03.
+- Micro/small 10% surcharge and gross sales categories: BIR Form 1701-MS guidance in
+  RMC 34-2025 Annex A, `https://bir-cdn.bir.gov.ph/BIR/pdf/RMC%20No.%2034-2025%20Annex%20A.pdf`;
+  EOPT RR 6-2024, `https://bir-cdn.bir.gov.ph/BIR/pdf/RR%206-2024%20%28final%29.pdf`;
+  verified 2026-12-03.
+- Official 6% underlying legal rate (recorded as context but not calculated): BSP
+  Circular 799, `https://www.bsp.gov.ph/Regulations/Issuances/2013/c799.pdf`, effective
+  2013-07-01; RA 10963 Section 249, `https://lawphil.net/statutes/repacts/ra2017/ra_10963_2017.html`,
+  effective 2018-01-01; BIR Form 1701-MS guidance gives the reduced micro/small annual
+  interest rate as 6%. Verified 2026-12-03. The simulator omits interest by user choice.
+- BIR payment channel guidance was reviewed at `https://www.bir.gov.ph/ePay`; app payment
+  methods are fictional learning choices only.
+
+### Verification
+
+- Added hand-calculated surcharge tests and explicit checks that interest is disabled.
+- No schema re-import is required. Browser checks, PostgreSQL ownership, notice
+  deduplication, and forced rollback still require the Laragon checklist in
+  `docs/TESTING.md`.
+- The user plans final adjustments after M5 and will provide those after this milestone.

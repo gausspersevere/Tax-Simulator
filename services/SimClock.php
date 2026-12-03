@@ -5,6 +5,7 @@ require_once __DIR__ . '/../models/TaxpayerProfileModel.php';
 require_once __DIR__ . '/../models/PersonaEventModel.php';
 require_once __DIR__ . '/EventLogger.php';
 require_once __DIR__ . '/DeadlineCalculator.php';
+require_once __DIR__ . '/NoticeService.php';
 
 // Advances a profile's simulated date to the next verified deadline and logs it.
 class SimClock
@@ -12,20 +13,25 @@ class SimClock
     private TaxpayerProfileModel $profiles;
     private EventLogger $events;
     private DeadlineCalculator $deadlines;
+    private ?NoticeService $notices;
 
-    public function __construct(TaxpayerProfileModel $profiles, EventLogger $events, DeadlineCalculator $deadlines)
+    // Receives the profile, event, deadline, and optional notice services.
+    public function __construct(TaxpayerProfileModel $profiles, EventLogger $events, DeadlineCalculator $deadlines, ?NoticeService $notices = null)
     {
         $this->profiles = $profiles;
         $this->events = $events;
         $this->deadlines = $deadlines;
+        $this->notices = $notices;
     }
 
+    // Advances one profile and creates any overdue notices in the same transaction.
     public function advanceToNextDeadline(
         int $profileId,
         int $userId,
         string $taxpayerType,
         ?string $taxOption,
-        string $currentSimDate
+        string $currentSimDate,
+        float $grossSales = 0
     ): array {
         $nextDeadlines = $this->deadlines->nextDeadlines($taxpayerType, $taxOption, $currentSimDate);
 
@@ -51,6 +57,9 @@ class SimClock
             }
 
             $this->events->dateAdvanced($profileId, $targetDate, $details);
+            if ($this->notices !== null) {
+                $this->notices->createOverdueNotices($profileId, $targetDate, $taxpayerType, $grossSales);
+            }
             Database::commit();
 
             return [

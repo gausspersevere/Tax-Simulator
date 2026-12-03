@@ -11,6 +11,7 @@ require_once __DIR__ . '/../services/TinApplicationProcess.php';
 require_once __DIR__ . '/../services/EmployeeTaxCalculator.php';
 require_once __DIR__ . '/../services/FreelancerTaxCalculator.php';
 require_once __DIR__ . '/../services/PercentageTaxCalculator.php';
+require_once __DIR__ . '/../services/PenaltyCalculator.php';
 
 // A very small test runner. No PHPUnit and no closures.
 class TestRunner
@@ -66,6 +67,30 @@ $percentageTax = new PercentageTaxCalculator($taxRules);
 $percentageResult = $percentageTax->computeTax(['gross_income' => 100000]);
 // PHP 100,000 quarterly gross receipts x 3% = PHP 3,000 percentage tax.
 $test->assertEquals(3000.0, $percentageResult['tax_due'], 'Percentage tax uses the verified 3% rate.');
+$penaltyCalculator = new PenaltyCalculator($taxRules);
+$beforeDuePenalty = $penaltyCalculator->calculate(10000, '2026-05-15', '2026-05-15', 'freelancer', 600000);
+$test->assertEquals(0.0, $beforeDuePenalty['total_penalties'], 'No surcharge applies on the due date.');
+$latePenalty = $penaltyCalculator->calculate(10000, '2026-05-15', '2026-05-16', 'freelancer', 600000);
+// PHP 10,000 unpaid tax x the verified 10% micro/small surcharge = PHP 1,000; interest is intentionally omitted.
+$test->assertEquals(1000.0, $latePenalty['surcharge_amount'], 'A late micro taxpayer receives the verified 10% surcharge.');
+$test->assertEquals(0.0, $latePenalty['interest_amount'], 'The late penalty result does not add interest.');
+$smallPenalty = $penaltyCalculator->calculate(10000, '2026-05-15', '2026-05-16', 'freelancer', 3000000);
+// A small taxpayer still uses the 10% concession: PHP 10,000 x 10% = PHP 1,000.
+$test->assertEquals('small', $smallPenalty['taxpayer_class'], 'Gross sales at PHP 3,000,000 are classified as small.');
+$test->assertEquals(1000.0, $smallPenalty['surcharge_amount'], 'A small taxpayer receives the verified 10% surcharge.');
+$aboveSmallPenalty = $penaltyCalculator->calculate(10000, '2026-05-15', '2026-05-16', 'freelancer', 20000000);
+// PHP 10,000 x regular 25% = PHP 2,500 when sales reach the medium threshold.
+$test->assertEquals(2500.0, $aboveSmallPenalty['surcharge_amount'], 'Gross sales at PHP 20,000,000 use the regular surcharge.');
+$regularPenalty = $penaltyCalculator->calculate(10000, '2026-05-15', '2026-05-16', 'employee', 0);
+// PHP 10,000 unpaid tax x the verified 25% regular surcharge = PHP 2,500.
+$test->assertEquals(2500.0, $regularPenalty['surcharge_amount'], 'A late regular taxpayer receives the verified 25% surcharge.');
+$preEoptPenalty = $penaltyCalculator->calculate(10000, '2023-05-15', '2023-05-16', 'freelancer', 600000);
+// The 10% micro/small concession starts in 2024, so a 2023 due date uses the regular 25% surcharge.
+$test->assertEquals(2500.0, $preEoptPenalty['surcharge_amount'], 'The micro/small concession is not applied before its effective date.');
+$zeroPenalty = $penaltyCalculator->calculate(0, '2026-05-15', '2026-05-16', 'freelancer', 600000);
+$test->assertEquals(0.0, $zeroPenalty['total_penalties'], 'No late surcharge is charged when no tax is unpaid.');
+$test->assertEquals(false, $taxRules->penalties()['interest_calculated'] ?? true, 'M5 records that interest is not calculated.');
+$test->assertTrue(isset($taxRules->penalties()['source_url'], $taxRules->penalties()['effective_from'], $taxRules->penalties()['verified_on']), 'Penalty rules include source, effective, and verification dates.');
 
 $validator = new Validator();
 $valid = $validator->check([

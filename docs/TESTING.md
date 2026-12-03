@@ -473,3 +473,77 @@ student account for ownership checks.
   in Laragon by the user. Calculator arithmetic and PHP syntax are checked in CLI.
 - Automatic switch to graduated rates after exceeding the 8% threshold, itemized
   deductions, and M5 payment posting are outside the M4 simulation.
+
+## M5 — Payments, penalties, and notices
+
+### Setup
+
+M5 uses the existing `payments`, `notices`, `tax_returns`, `taxpayer_profiles`, and
+`persona_events` tables. No schema re-import or upgrade is required. Run
+`php tests/run_tests.php` before browser checks.
+
+### Browser checks
+
+Use student A with an employee persona, student B with a freelancer persona, and a
+second account for ownership checks. Make sure the practice returns have positive
+balances. Move the simulated date beyond a return due date by fast-forwarding to a
+later deadline.
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | File a return and pay on or before its due date | Payment review shows zero surcharge, no interest calculation, and total equals unpaid tax. |
+| 2 | Fast-forward beyond an unpaid return's due date | Dashboard shows one overdue notice. Notice explains unpaid tax, the verified late surcharge, and that interest/compromise are omitted. |
+| 3 | Fast-forward again without paying | No duplicate notice is created for that return. |
+| 4 | Open the overdue notice and mark it read | Status changes from Unread to Read; its payment link opens the related return payment review. |
+| 5 | Review the late payment | It shows the applicable 10% micro/small surcharge for a qualifying self-employed persona or 25% regular surcharge, and explicitly says interest/compromise are not calculated. |
+| 6 | Complete the practice payment | A SIM-PAY reference receipt appears; payment row is saved; return status becomes Paid; notice becomes Resolved; profile status and timeline update together. No real payment is made. |
+| 7 | Refresh the payment receipt and try submitting the same return payment again | No duplicate payment is created; paid return is rejected as having no balance. |
+| 8 | As student B, try `payment/create?id=<student A return id>`, `payment/show?id=<student A payment id>`, and `notice/show?id=<student A notice id>` | Each owned record returns 404. Student B cannot pay student A's return. |
+| 9 | Open a protected payment/notice route while logged out | Redirected to login. An admin opening a student route receives 403. |
+| 10 | Open `payment/store` or `notice/read` with GET | 405 Method not allowed. |
+| 11 | Inspect the layout and forms | Practice-only banner remains visible; payment methods are explicitly fictional; all displayed values are escaped. |
+
+### Database checks
+
+After a full payment, inspect the student's rows using the profile id from the test
+account:
+
+```sql
+SELECT id, profile_id, status, amount_payable, due_date
+FROM tax_returns WHERE profile_id = <student profile id> ORDER BY id;
+```
+
+The paid return should have `status = 'paid'`.
+
+```sql
+SELECT id, profile_id, tax_return_id, notice_id, principal_amount,
+       surcharge_amount, interest_amount, total_amount, payment_date,
+       method, reference_no, status
+FROM payments WHERE profile_id = <student profile id> ORDER BY id;
+```
+
+`interest_amount` should be zero. Exactly one completed payment should target the
+return, and `total_amount` should equal principal plus surcharge.
+
+```sql
+SELECT id, profile_id, tax_return_id, notice_type, status, due_date,
+       created_sim_date, resolved_sim_date
+FROM notices WHERE profile_id = <student profile id> ORDER BY id;
+```
+
+One overdue notice should exist for the return; after payment it should be resolved.
+
+### Automated tests
+
+`php tests/run_tests.php` covers the zero surcharge on/before due date, micro/small
+and regular late surcharge arithmetic, zero unpaid tax, and the explicit interest
+omission. The payment/notice transaction and deduplication need a live PostgreSQL run.
+
+### What could not be tested here
+
+- I could not run Apache/browser checks or connect to the Laragon PostgreSQL database.
+- Ask a developer to force an error after the payment insert and confirm the transaction
+  leaves no payment, return status, profile status, or notice changes behind. Do not
+  force this failure against a student account with practice data you want to keep.
+- The exact BIR interest day-count formula was not confirmed from an official source;
+  by the user's choice, M5 omits interest. Compromise penalties are also not calculated.
