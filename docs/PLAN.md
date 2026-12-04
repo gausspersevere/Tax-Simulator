@@ -3,6 +3,14 @@
 **Status:** M2, M2.5, M3, and M4 implemented and approved; M5 implemented and awaiting approval.
 **Last updated:** 2026-12-04
 
+## Tagalog translations for existing tax explanations (2026-12-04)
+
+- Added Tagalog text alongside the existing English term explanations on employee and
+  freelancer tax forms, previews, return list, and filed return page.
+- The separate site glossary and other non-tax content remain unchanged.
+- No new classes, routes, tax rules, or database fields were needed; no re-import is
+  required. Manual browser checks are listed in `docs/TESTING.md`.
+
 ## Student jargon explanations (2026-12-04)
 
 - Added a student-only glossary covering terms used in the current registration, tax,

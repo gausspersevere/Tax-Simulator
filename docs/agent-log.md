@@ -461,3 +461,21 @@
 - `php tests/run_tests.php` passed: 106 passed, 0 failed.
 - Logged-out/admin access and mobile layout checks are documented in `docs/TESTING.md`;
   they still require a Laragon browser check.
+
+## 2026-12-04 - Tagalog translations for existing tax explanations
+
+### Decisions and changes
+
+- Added Tagalog translations beside the existing English term explanations on the
+  employee form and preview, freelancer form and preview, tax return list, and filed
+  return page.
+- Kept the work limited to existing tax explanations. The separate site glossary and
+  non-tax pages were not changed.
+- No route, class, database, tax calculation, or tax-rule changes were needed.
+
+### Verification
+
+- `php -l` passed on every changed PHP view.
+- `php tests/run_tests.php` passed.
+- Added a manual Laragon checklist to `docs/TESTING.md`; visual review of the Tagalog
+  text and all tax disclosures remains for the user because the browser was not run.

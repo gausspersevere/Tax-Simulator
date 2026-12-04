@@ -432,6 +432,20 @@ Use two student accounts. Give student A the employee persona and student B any 
 
 The explanations are inline HTML disclosures and do not require JavaScript or a database change.
 
+### Tagalog translations for tax terms
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | Open `index.php?r=tax/employee` and expand each “What does this mean?” disclosure | Each existing English explanation has a matching Tagalog line beneath it. The values and form inputs remain unchanged. |
+| 2 | Preview an employee return | Each existing term explanation is bilingual, including taxable income, tax due, tax withheld, and amount payable/overpayment. |
+| 3 | Open the freelancer or percentage tax form and preview | Existing gross receipts, withholding, deduction, cumulative income, tax due, and amount payable explanations include Tagalog where shown for that form. |
+| 4 | Open the return list and a filed return | Amount payable, simulated date, and due date explanations include Tagalog. |
+| 5 | Open the separate site Glossary or any non-tax page | It remains unchanged by this tax-term translation feature. |
+
+This feature only translates explanations already present in tax pages. It does not
+translate tax rules, calculations, or the separate site glossary, and it requires no
+database change.
+
 ### Separate dashboard process statuses
 
 | # | Step | Expected result |
