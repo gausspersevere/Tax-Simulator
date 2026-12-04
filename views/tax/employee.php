@@ -13,7 +13,7 @@
 <div class="col-md-6">
     <label class="form-label" for="<?= e($key) ?>"><?= e($field['label']) ?></label>
     <input class="form-control" id="<?= e($key) ?>" name="<?= e($key) ?>" type="number" min="0" step="<?= $key === 'tax_year' ? '1' : '0.01' ?>" required value="<?= e((string) ($values[$key] ?? '')) ?>">
-    <details class="small mt-1"><summary>What does this mean?</summary><p class="mt-1 mb-0"><?= e($field['help']) ?></p><p class="mt-1 mb-0"><strong>Tagalog:</strong> <?= e($field['help_tl']) ?></p></details>
+    <details class="small mt-1"><summary>What does this mean?</summary><p class="mt-1 mb-0"><?= e($field['help']) ?></p><p class="mt-1 mb-0"><strong>Tagalog:</strong> <em><?= e($field['help_tl']) ?></em></p></details>
 </div>
 <?php endforeach; ?>
 <div class="col-12"><p class="small text-secondary">The simulator subtracts employee SSS/GSIS, PhilHealth, Pag-IBIG and union dues as exempt compensation. Enter their combined annual amount.</p><button class="btn btn-primary">Preview calculation</button></div>

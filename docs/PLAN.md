@@ -9,6 +9,7 @@
   freelancer tax forms, previews, return list, and filed return page.
 - Added Tagalog explanations for the graduated-rate and 8% options and every glossary
   term definition. Other non-tax content remains unchanged.
+- Italicized the Tagalog text while keeping each “Tagalog:” label bold.
 - No new classes, routes, tax rules, or database fields were needed; no re-import is
   required. Manual browser checks are listed in `docs/TESTING.md`.
 

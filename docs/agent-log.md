@@ -495,3 +495,17 @@
 - `php tests/run_tests.php` passed.
 - Updated the Laragon checklist to confirm option explanations and every glossary term
   appear in both English and Tagalog. Browser review remains for the user.
+
+## 2026-12-04 - Italicize Tagalog translations
+
+### Decisions and changes
+
+- Wrapped all Tagalog translation text in italic markup across tax explanations, tax
+  option descriptions, and all glossary definitions.
+- Kept the “Tagalog:” label bold and outside the italic text.
+- No route, class, database, calculation, or tax-rule changes were needed.
+
+### Verification
+
+- Updated the manual checklist to verify the italic styling in Laragon.
+- PHP syntax and automated test results are recorded after the change.

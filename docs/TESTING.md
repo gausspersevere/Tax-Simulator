@@ -436,16 +436,16 @@ The explanations are inline HTML disclosures and do not require JavaScript or a 
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | Open `index.php?r=tax/employee` and expand each “What does this mean?” disclosure | Each existing English explanation has a matching Tagalog line beneath it. The values and form inputs remain unchanged. |
+| 1 | Open `index.php?r=tax/employee` and expand each “What does this mean?” disclosure | Each existing English explanation has a matching italicized Tagalog line beneath it. The “Tagalog:” label remains bold, and values and form inputs remain unchanged. |
 | 2 | Preview an employee return | Each existing term explanation is bilingual, including taxable income, tax due, tax withheld, and amount payable/overpayment. |
 | 3 | Open the freelancer or percentage tax form and preview | Existing gross receipts, withholding, deduction, cumulative income, tax due, and amount payable explanations include Tagalog where shown for that form. |
 | 4 | Open the return list and a filed return | Amount payable, simulated date, and due date explanations include Tagalog. |
-| 5 | Open `index.php?r=tax/option` as a self-employed student | The explanations for graduated rates and the 8% option each include Tagalog beside English. |
-| 6 | Open `index.php?r=glossary/index` and review every term in all three sections | Every glossary definition has a Tagalog translation beneath its English explanation. The page introduction, layout, and non-tax pages remain in their existing language. |
+| 5 | Open `index.php?r=tax/option` as a self-employed student | The explanations for graduated rates and the 8% option each include italicized Tagalog beside English. |
+| 6 | Open `index.php?r=glossary/index` and review every term in all three sections | Every glossary definition has an italicized Tagalog translation beneath its English explanation. The “Tagalog:” label remains bold. |
 
-This feature translates the existing tax explanations, the 8% versus graduated option
-explanations, and every term definition in the glossary. It does not translate tax
-rules or calculations, and it requires no database change.
+Tagalog translations are italicized throughout the tax explanations, tax option
+descriptions, and glossary definitions. The English explanations and “Tagalog:” labels
+remain non-italic and bold, respectively. This requires no database change.
 
 ### Separate dashboard process statuses
 
