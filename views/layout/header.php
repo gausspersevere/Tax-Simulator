@@ -35,10 +35,6 @@
                                href="index.php?r=dashboard">Dashboard</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link <?= is_string($currentRoute) && str_starts_with($currentRoute, 'glossary/') ? 'active' : '' ?>"
-                               href="index.php?r=glossary/index">Glossary</a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link <?= is_string($currentRoute) && str_starts_with($currentRoute, 'tax/') ? 'active' : '' ?>"
                                href="index.php?r=tax/index">Income tax</a>
                         </li>
@@ -57,6 +53,10 @@
                         <li class="nav-item">
                             <a class="nav-link <?= $currentRoute === 'persona/index' ? 'active' : '' ?>"
                                href="index.php?r=persona/index">Personas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= is_string($currentRoute) && str_starts_with($currentRoute, 'glossary/') ? 'active' : '' ?>"
+                               href="index.php?r=glossary/index">Glossary</a>
                         </li>
                     <?php endif; ?>
                     <?php if ($user['role'] === 'admin'): ?>
