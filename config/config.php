@@ -9,7 +9,7 @@ if (is_file(__DIR__ . '/config.local.php')) {
 }
 
 if (!defined('APP_NAME')) {
-    define('APP_NAME', 'TaxngInaMo');
+    define('APP_NAME', 'TaxSim');
 }
 
 if (!defined('APP_TAGLINE')) {
