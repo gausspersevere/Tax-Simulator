@@ -479,3 +479,19 @@
 - `php tests/run_tests.php` passed.
 - Added a manual Laragon checklist to `docs/TESTING.md`; visual review of the Tagalog
   text and all tax disclosures remains for the user because the browser was not run.
+
+## 2026-12-04 - Extend Tagalog explanations to tax options and glossary
+
+### Decisions and changes
+
+- Added Tagalog translations for the graduated-rate and 8% option explanations.
+- Added Tagalog translations beneath every definition in the student glossary.
+- Left glossary headings, general page text, tax rules, and calculations unchanged.
+- No route, class, or database changes were needed.
+
+### Verification
+
+- `php -l` passed on the changed PHP views.
+- `php tests/run_tests.php` passed.
+- Updated the Laragon checklist to confirm option explanations and every glossary term
+  appear in both English and Tagalog. Browser review remains for the user.

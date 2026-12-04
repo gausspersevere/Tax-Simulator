@@ -7,7 +7,8 @@
 
 - Added Tagalog text alongside the existing English term explanations on employee and
   freelancer tax forms, previews, return list, and filed return page.
-- The separate site glossary and other non-tax content remain unchanged.
+- Added Tagalog explanations for the graduated-rate and 8% options and every glossary
+  term definition. Other non-tax content remains unchanged.
 - No new classes, routes, tax rules, or database fields were needed; no re-import is
   required. Manual browser checks are listed in `docs/TESTING.md`.
 
