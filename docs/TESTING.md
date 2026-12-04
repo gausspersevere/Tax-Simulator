@@ -562,3 +562,14 @@ omission. The payment/notice transaction and deduplication need a live PostgreSQ
 | 2 | On the tax page, choose **Restart tax practice** and confirm. | Tax returns, attached payments, overdue notices, and tax-related timeline events are cleared. The simulated date and tax option return to the persona defaults. |
 | 3 | Open TIN registration after the reset. | The existing TIN application and issued Practice TIN remain unchanged, and TIN timeline events remain visible. |
 | 4 | Open `index.php?r=tax/reset` with GET. | 405 Method not allowed. |
+
+# Jargon glossary
+
+- Log in as a student and choose **Glossary** in the navigation. Confirm it opens at
+  `index.php?r=glossary/index` and includes explanations for registration, income tax,
+  deductions and credits, deadlines, payments, penalties, notices, and simulator terms.
+- Confirm the glossary is readable at a narrow/mobile window and all text is visible.
+- While logged out, open `index.php?r=glossary/index`; it must redirect to login.
+- While logged in as an admin, open `index.php?r=glossary/index`; it must show 403.
+- Confirm the page states that examples are fictional and clarifies that Practice TINs,
+  notices, payments, and receipts are not real government records.

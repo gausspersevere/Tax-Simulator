@@ -16,6 +16,7 @@ return [
     'logout' => ['AuthController', 'logout', 'POST', 'any'],
 
     'dashboard' => ['DashboardController', 'index', 'GET', 'student'],
+    'glossary/index' => ['GlossaryController', 'index', 'GET', 'student'],
     'admin/dashboard' => ['AdminController', 'index', 'GET', 'admin'],
 
     'persona/index' => ['PersonaController', 'index', 'GET', 'student'],

@@ -3,6 +3,14 @@
 **Status:** M2, M2.5, M3, and M4 implemented and approved; M5 implemented and awaiting approval.
 **Last updated:** 2026-12-04
 
+## Student jargon explanations (2026-12-04)
+
+- Added a student-only glossary covering terms used in the current registration, tax,
+  payment, notice, and dashboard flows, with a navigation link available to students.
+- No database schema changes or tax-rule changes were needed.
+- PHP syntax and calculator/validator tests passed. Manual access and responsive display
+  checks are listed in `docs/TESTING.md` and still need a Laragon browser check.
+
 ## Model foundation review (2026-12-02)
 
 - `core/BaseModel.php` provides prepared CRUD queries, plain-array reads, and

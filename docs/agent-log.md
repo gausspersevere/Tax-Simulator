@@ -444,3 +444,20 @@
 - Added Laragon checks for an unregistered employee being blocked from form, preview,
   and file routes, followed by successful access after Practice TIN issuance. The same
   prerequisite is noted for M4 freelancer filing. No database re-import is required.
+## 2026-12-04 - Student jargon glossary
+
+### Decisions and changes
+
+- Added a student-only glossary page with plain-language definitions for the terms in
+  the current TIN registration, income tax, payment, notice, and dashboard flows.
+- Added a Glossary navigation link and a GET route protected by the student access check.
+- Definitions clarify the simulator's limits: Practice TINs, notices, and payment
+  receipts are fictional; interest and compromise penalties are not calculated.
+- No schema, model, tax calculation, or tax-rule changes were needed.
+
+### Verification
+
+- `php -l` passed for the new controller, new view, route table, and shared header.
+- `php tests/run_tests.php` passed: 106 passed, 0 failed.
+- Logged-out/admin access and mobile layout checks are documented in `docs/TESTING.md`;
+  they still require a Laragon browser check.
