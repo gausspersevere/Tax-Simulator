@@ -492,13 +492,13 @@ M5 uses the existing `payments`, `notices`, `tax_returns`, `taxpayer_profiles`, 
 
 Use student A with an employee persona, student B with a freelancer persona, and a
 second account for ownership checks. Make sure the practice returns have positive
-balances. Move the simulated date beyond a return due date by fast-forwarding to a
-later deadline.
+balances. Fast-forward past the next deadline; the simulated date advances to the day
+after it, allowing a return due on that deadline to become overdue immediately.
 
 | # | Step | Expected result |
 |---|---|---|
 | 1 | File a return and pay on or before its due date | Payment review shows zero surcharge, no interest calculation, and total equals unpaid tax. |
-| 2 | Fast-forward beyond an unpaid return's due date | Dashboard shows one overdue notice. Notice explains unpaid tax, the verified late surcharge, and that interest/compromise are omitted. |
+| 2 | File a return due on the next deadline, then fast-forward past that deadline | Simulated date advances to the following day and dashboard shows one overdue notice. Notice explains unpaid tax, the verified late surcharge, and that interest/compromise are omitted. |
 | 3 | Fast-forward again without paying | No duplicate notice is created for that return. |
 | 4 | Open the overdue notice and mark it read | Status changes from Unread to Read; its payment link opens the related return payment review. |
 | 5 | Review the late payment | It shows the applicable 10% micro/small surcharge for a qualifying self-employed persona or 25% regular surcharge, and explicitly says interest/compromise are not calculated. |

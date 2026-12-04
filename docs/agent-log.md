@@ -1,5 +1,23 @@
 # Agent log
 
+## 2026-12-04 - Fix deadline fast-forward notice timing
+
+### Problem and fix
+
+- The fast-forward action stopped on the deadline date, but notice generation and
+  surcharge calculation both require the simulated date to be later than the due date.
+  As a result, one fast-forward did not create an overdue notice for a return due on
+  that deadline.
+- Fast-forward now advances to the following day. Updated the dashboard label and
+  M5 manual steps to say “past” the deadline. No schema change is needed.
+
+### Verification
+
+- `php -l services/SimClock.php` and `php -l views/dashboard/index.php` passed.
+- `php tests/run_tests.php` passed: 106 passed, 0 failed; `git diff --check` passed.
+- A live PostgreSQL/browser check is still needed to verify notice creation, notice
+  deduplication, and payment completion for the user's account.
+
 ## 2026-12-01 — M0 setup, core, auth, layout, schema
 
 ### Decisions

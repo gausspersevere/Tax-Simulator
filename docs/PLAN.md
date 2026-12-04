@@ -1,7 +1,7 @@
 # Practice Tax Simulator — Full Project Plan
 
 **Status:** M2, M2.5, M3, and M4 implemented and approved; M5 implemented and awaiting approval.
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 ## Model foundation review (2026-12-02)
 
@@ -43,6 +43,14 @@
 | M7A — Scenario mode | Planned |
 | M7B — Quizzes and progress | Planned |
 | M8 — Admin pages, cleanup, docs, demo data | Planned |
+
+### M5 follow-up (2026-12-04)
+
+- Fixed fast-forward so it advances to the day after the next verified deadline. An
+  unpaid return due on that deadline is now overdue immediately, so the notice and
+  late payment surcharge can be exercised with one fast-forward.
+- Updated the dashboard wording and M5 manual checklist to match this behavior.
+- No schema change or database re-import is required.
 
 ## 2. Suggested changes to the milestone list
 

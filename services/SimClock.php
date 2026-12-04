@@ -39,8 +39,9 @@ class SimClock
             throw new LogicException('There is no next verified deadline to advance to.');
         }
 
-        $targetDate = $nextDeadlines[0]['due_date'];
-        $details = 'Advanced the simulated date to ' . $nextDeadlines[0]['due_date_text'] . ' for '
+        $deadlineDate = new DateTimeImmutable($nextDeadlines[0]['due_date']);
+        $targetDate = $deadlineDate->modify('+1 day')->format('Y-m-d');
+        $details = 'Advanced the simulated date past ' . $nextDeadlines[0]['due_date_text'] . ' for '
             . $this->deadlines->summary($nextDeadlines) . '.';
 
         Database::begin();
@@ -65,7 +66,7 @@ class SimClock
             return [
                 'success' => true,
                 'deadlines' => $nextDeadlines,
-                'message' => 'Simulated date advanced to ' . $this->deadlines->summary($nextDeadlines) . '.',
+                'message' => 'Simulated date advanced past ' . $this->deadlines->summary($nextDeadlines) . '.',
             ];
         } catch (Throwable $exception) {
             Database::rollback();

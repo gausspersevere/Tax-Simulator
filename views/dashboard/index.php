@@ -75,7 +75,7 @@ $eventLabels = [
                         <?php endforeach; ?>
                     </ul>
                     <form method="post" action="index.php?r=sim/advance" class="mt-auto">
-                        <button type="submit" class="btn btn-primary w-100">Fast-forward to this deadline</button>
+                        <button type="submit" class="btn btn-primary w-100">Fast-forward past this deadline</button>
                     </form>
                 <?php endif; ?>
             </div>
@@ -115,7 +115,7 @@ $eventLabels = [
             <div class="card-body">
                 <h2 class="h5 mb-3">How this works</h2>
                 <p class="small">Every action is saved to the timeline, so you can see the effect on the persona.</p>
-                <p class="small mb-0">The fast-forward button moves the simulated date to the next verified BIR deadline. Nothing is filed with the real BIR.</p>
+                <p class="small mb-0">The fast-forward button moves the simulated date to the day after the next verified BIR deadline, so overdue returns and late surcharges can take effect. Nothing is filed with the real BIR.</p>
             </div>
         </div>
     </div>
