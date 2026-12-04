@@ -553,3 +553,12 @@ omission. The payment/notice transaction and deduplication need a live PostgreSQ
   force this failure against a student account with practice data you want to keep.
 - The exact BIR interest day-count formula was not confirmed from an official source;
   by the user's choice, M5 omits interest. Compromise penalties are also not calculated.
+
+### Tax practice reset
+
+| # | Step | Expected result |
+|---|---|---|
+| 1 | Complete a TIN application, then file one or more income/percentage returns, make a practice payment, and advance the simulated date. | The tax page lists the records; the dashboard shows the TIN and tax events. |
+| 2 | On the tax page, choose **Restart tax practice** and confirm. | Tax returns, attached payments, overdue notices, and tax-related timeline events are cleared. The simulated date and tax option return to the persona defaults. |
+| 3 | Open TIN registration after the reset. | The existing TIN application and issued Practice TIN remain unchanged, and TIN timeline events remain visible. |
+| 4 | Open `index.php?r=tax/reset` with GET. | 405 Method not allowed. |

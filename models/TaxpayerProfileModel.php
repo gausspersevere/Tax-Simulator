@@ -66,6 +66,17 @@ class TaxpayerProfileModel extends BaseModel
         return $this->execute($sql, [$simDate, $profileId, $userId]) > 0;
     }
 
+    // Resets tax state while keeping any existing TIN status intact.
+    public function resetTaxPracticeOwned(int $profileId, int $userId, string $simDate, ?string $taxOption): bool
+    {
+        $sql = 'UPDATE "taxpayer_profiles"
+                SET sim_date = ?, tax_option = ?,
+                    status = CASE WHEN practice_tin IS NOT NULL THEN \'tin_registered\' ELSE status END,
+                    updated_at = NOW()
+                WHERE id = ? AND user_id = ?';
+        return $this->execute($sql, [$simDate, $taxOption, $profileId, $userId]) > 0;
+    }
+
     // Saves a self-employed tax option for the owned profile.
     public function updateTaxOptionOwned(int $profileId, int $userId, string $option): bool
     {

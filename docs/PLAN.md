@@ -51,6 +51,10 @@
   late payment surcharge can be exercised with one fast-forward.
 - Updated the dashboard wording and M5 manual checklist to match this behavior.
 - No schema change or database re-import is required.
+- Added a tax practice reset that removes tax returns, related practice payments and
+  notices, and tax timeline events; it restores the persona start date and default
+  tax option while preserving the persona, TIN application, Practice TIN, and TIN
+  timeline. No schema change or database re-import is required.
 
 ## 2. Suggested changes to the milestone list
 

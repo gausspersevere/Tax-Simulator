@@ -18,3 +18,10 @@
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Tax year</th><th>Form</th><th>Status</th><th>Amount payable<details class="small fw-normal mt-1"><summary>What does this mean?</summary><p class="mt-1 mb-0">The remaining tax after withholding. If withholding is greater than tax due, the row shows the difference as an overpayment.</p></details></th><th></th></tr></thead><tbody>
 <?php foreach ($returns as $return): ?><tr><td><?= e((string) $return['tax_year']) ?></td><td><?= e($return['form_type']) ?></td><td><?= e(ucfirst($return['status'])) ?></td><td><?php if ((float) $return['amount_payable'] < 0): ?>Overpayment ₱<?= e(number_format(abs((float) $return['amount_payable']), 2)) ?><?php else: ?>₱<?= e(number_format((float) $return['amount_payable'], 2)) ?><?php endif; ?></td><td><a href="index.php?r=tax/show&amp;id=<?= e((string) $return['id']) ?>">View</a></td></tr><?php endforeach; ?>
 </tbody></table></div><?php endif; ?>
+<div class="card border-warning mt-5"><div class="card-body">
+    <h2 class="h5">Restart tax practice</h2>
+    <p class="text-secondary">This removes tax returns, practice payments, overdue notices, and tax timeline events, then restores the persona’s starting date and default tax option. Your persona, TIN application, issued Practice TIN, and TIN timeline remain.</p>
+    <form method="post" action="index.php?r=tax/reset" onsubmit="return confirm('Restart tax practice? This permanently deletes its returns, payments, notices, and tax timeline events. Your TIN application and Practice TIN will remain.')">
+        <button class="btn btn-outline-warning">Restart tax practice</button>
+    </form>
+</div></div>

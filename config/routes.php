@@ -33,6 +33,7 @@ return [
     'tin/submit' => ['TinController', 'submit', 'POST', 'student'],
 
     'tax/index' => ['TaxReturnController', 'index', 'GET', 'student'],
+    'tax/reset' => ['TaxReturnController', 'reset', 'POST', 'student'],
     'tax/employee' => ['TaxReturnController', 'employee', 'GET', 'student'],
     'tax/employee/preview' => ['TaxReturnController', 'preview', 'POST', 'student'],
     'tax/employee/file' => ['TaxReturnController', 'file', 'POST', 'student'],

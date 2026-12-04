@@ -23,6 +23,12 @@ class TaxReturnModel extends BaseModel
         return $this->fetchAll('SELECT * FROM "tax_returns" WHERE profile_id = ? AND status = ? AND amount_payable > 0 ORDER BY due_date, id', [$profileId, 'filed']);
     }
 
+    // Deletes every income and percentage tax return for the profile.
+    public function deleteTaxPracticeForProfile(int $profileId): void
+    {
+        $this->execute('DELETE FROM "tax_returns" WHERE profile_id = ? AND tax_type IN (?, ?)', [$profileId, 'income', 'percentage']);
+    }
+
     // Marks one owned filed return as paid.
     public function markPaidOwned(int $returnId, int $profileId): bool
     {

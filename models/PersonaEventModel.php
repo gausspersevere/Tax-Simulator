@@ -29,4 +29,12 @@ class PersonaEventModel extends BaseModel
 
         return $this->fetchAll($sql, [$profileId]);
     }
+
+    // Removes only events created by tax practice actions.
+    public function deleteTaxPracticeEvents(int $profileId): void
+    {
+        $sql = 'DELETE FROM "persona_events"
+                WHERE profile_id = ? AND event_type IN (?, ?, ?, ?, ?, ?)';
+        $this->execute($sql, [$profileId, 'date_advanced', 'tax_return_filed', 'tax_payment_made', 'overdue_notice_created', 'tax_option_selected', 'tax_practice_reset']);
+    }
 }

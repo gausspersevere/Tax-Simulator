@@ -17,6 +17,8 @@ require_once __DIR__ . '/../services/PercentageTaxCalculator.php';
 require_once __DIR__ . '/../services/FreelancerTaxReturnProcess.php';
 require_once __DIR__ . '/../services/PenaltyCalculator.php';
 require_once __DIR__ . '/../services/NoticeService.php';
+require_once __DIR__ . '/../models/PaymentModel.php';
+require_once __DIR__ . '/../services/TaxPracticeResetProcess.php';
 
 // Handles employee income tax practice returns.
 class TaxReturnController extends BaseController
@@ -29,6 +31,7 @@ class TaxReturnController extends BaseController
     private PercentageTaxCalculator $percentageCalculator;
     private FreelancerTaxReturnProcess $freelancerProcess;
     private PenaltyCalculator $penalties;
+    private TaxPracticeResetProcess $resetProcess;
 
     // Creates the models and employee filing services.
     public function __construct(Auth $auth, Session $session)
@@ -45,6 +48,7 @@ class TaxReturnController extends BaseController
         $this->freelancerCalculator = new FreelancerTaxCalculator($this->rules);
         $this->percentageCalculator = new PercentageTaxCalculator($this->rules);
         $this->freelancerProcess = new FreelancerTaxReturnProcess($this->returns, $profiles, $events, $this->freelancerCalculator, $this->percentageCalculator, $this->penalties, $noticeService);
+        $this->resetProcess = new TaxPracticeResetProcess($this->returns, new PaymentModel(), new NoticeModel(), new PersonaEventModel(), $profiles, $events);
     }
 
     // Lists returns and explains the employee path.
@@ -53,6 +57,30 @@ class TaxReturnController extends BaseController
         $profile = $this->profileOrRedirect();
         if ($profile === null) { return; }
         $this->render('tax/index', ['title' => 'Income tax practice', 'profile' => $profile, 'returns' => $this->returns->allForProfile((int) $profile['id'])]);
+    }
+
+    // Resets tax practice records and date while keeping TIN registration intact.
+    public function reset(): void
+    {
+        $profile = $this->profileOrRedirect();
+        if ($profile === null) { return; }
+        $userId = $this->auth->id();
+        if ($userId === null) { $this->redirect('index.php?r=login'); }
+
+        try {
+            $this->resetProcess->reset(
+                (int) $profile['id'],
+                $userId,
+                (string) $profile['persona_start_sim_date'],
+                $profile['default_tax_option']
+            );
+        } catch (Throwable $exception) {
+            $this->flash('warning', 'Tax practice could not be reset. Please try again.');
+            $this->redirect('index.php?r=tax/index');
+        }
+
+        $this->flash('success', 'Tax practice restarted. Your TIN application, Practice TIN, and TIN timeline remain.');
+        $this->redirect('index.php?r=tax/index');
     }
 
     // Shows the available self-employed filing tools.

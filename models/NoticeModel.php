@@ -23,6 +23,15 @@ class NoticeModel extends BaseModel
         return $this->fetchAll('SELECT * FROM "notices" WHERE profile_id = ? AND status IN (?, ?) ORDER BY due_date, id', [$profileId, 'unread', 'read']);
     }
 
+    // Deletes notices attached to this profile's tax returns.
+    public function deleteForTaxPractice(int $profileId): void
+    {
+        $sql = 'DELETE FROM "notices" WHERE profile_id = ? AND tax_return_id IN (
+                    SELECT id FROM "tax_returns" WHERE profile_id = ? AND tax_type IN (?, ?)
+                )';
+        $this->execute($sql, [$profileId, $profileId, 'income', 'percentage']);
+    }
+
     // Finds one notice for its related return while enforcing profile ownership.
     public function findForReturn(int $profileId, int $returnId): ?array
     {

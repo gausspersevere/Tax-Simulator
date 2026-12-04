@@ -118,4 +118,10 @@ class EventLogger
     {
         $this->events->log($profileId, 'overdue_notice_created', 'Overdue notice created for Form ' . $form . ' due ' . $dueDate . '.', $simDate);
     }
+
+    // Records that the student restarted the tax practice timeline.
+    public function taxPracticeReset(int $profileId, string $simDate): void
+    {
+        $this->events->log($profileId, 'tax_practice_reset', 'Reset tax practice activity. TIN registration and its timeline were kept.', $simDate);
+    }
 }

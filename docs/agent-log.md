@@ -1,5 +1,23 @@
 # Agent log
 
+## 2026-12-04 - Add tax practice reset
+
+### Decisions and changes
+
+- Added a POST reset action on the tax page. It removes income and percentage tax
+  returns, their practice payments and notices, and tax-related timeline events in one
+  transaction. It restores the persona's starting simulated date and default tax
+  option, and returns the profile status to TIN registered when a Practice TIN exists.
+- The persona, TIN application, Practice TIN, and TIN timeline are kept. The reset
+  itself is recorded as a tax timeline event.
+- No schema change or database re-import is needed.
+
+### Verification
+
+- `php -l` passed on every changed PHP file.
+- `php tests/run_tests.php` passed: 106 passed, 0 failed; `git diff --check` passed.
+- Live PostgreSQL transaction and browser checks are listed in `docs/TESTING.md`.
+
 ## 2026-12-04 - Fix deadline fast-forward notice timing
 
 ### Problem and fix

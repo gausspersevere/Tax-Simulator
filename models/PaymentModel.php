@@ -29,6 +29,18 @@ class PaymentModel extends BaseModel
         return $this->fetchOne('SELECT * FROM "payments" WHERE id = ? AND profile_id = ? LIMIT 1', [$paymentId, $profileId]);
     }
 
+    // Deletes payment history attached to this profile's tax returns.
+    public function deleteForTaxPractice(int $profileId): void
+    {
+        $sql = 'DELETE FROM "payments" WHERE profile_id = ? AND (
+                    tax_return_id IN (SELECT id FROM "tax_returns" WHERE profile_id = ? AND tax_type IN (?, ?))
+                    OR notice_id IN (SELECT id FROM "notices" WHERE profile_id = ? AND tax_return_id IN (
+                        SELECT id FROM "tax_returns" WHERE profile_id = ? AND tax_type IN (?, ?)
+                    ))
+                )';
+        $this->execute($sql, [$profileId, $profileId, 'income', 'percentage', $profileId, $profileId, 'income', 'percentage']);
+    }
+
     // Saves the completed practice payment.
     public function createForReturn(int $profileId, int $returnId, array $amounts, string $paymentDate, string $method, string $reference): int
     {
