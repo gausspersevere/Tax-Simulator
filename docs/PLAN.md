@@ -1,7 +1,18 @@
 # Practice Tax Simulator — Full Project Plan
 
 **Status:** M2, M2.5, M3, and M4 implemented and approved; M5 implemented and awaiting approval.
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-06
+
+## Dashboard guidance and fast-forward tutorial (2026-12-06)
+
+- Added a recommended next action based on the student's current Practice TIN, draft,
+  notice, and unpaid-return state.
+- Added a short overview of the usual practice sequence and a step-by-step explanation
+  of how fast-forward changes the simulated date and handles overdue returns.
+- Updated public feature text and README implementation status to match M5; learning
+  modules that are still planned are no longer presented as available.
+- No tax calculations, deadlines, schema, or database migrations changed.
+- Manual checks are listed in `docs/TESTING.md`.
 
 ## Tagalog translations for existing tax explanations (2026-12-04)
 

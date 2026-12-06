@@ -509,3 +509,24 @@
 
 - Updated the manual checklist to verify the italic styling in Laragon.
 - PHP syntax and automated test results are recorded after the change.
+
+## 2026-12-06 - Dashboard guidance and fast-forward tutorial
+
+### Decisions and changes
+
+- Added a dashboard recommendation based on the student's current records: finish TIN
+  registration, review a notice, review an unpaid return, or continue to income tax practice.
+- Added the usual practice sequence and a visible fast-forward walkthrough. It explains
+  the jump to the day after the next deadline, overdue-notice behavior for filed unpaid
+  returns, duplicate prevention, timeline recording, and that no filing/payment happens.
+- Added a confirmation before the simulated date advances.
+- Updated the landing page to remove the not-yet-built mistake/recovery feature claim and
+  corrected the README's stale M2 status and feature list.
+- No tax rules, calculations, schema, or migration changed.
+
+### Verification
+
+- PHP lint and calculator/validator checks are recorded after implementation.
+- Added state-specific dashboard, fast-forward, and public feature-claim checks to
+  `docs/TESTING.md`. Browser checks still require Laragon because the local app was not
+  reachable from this environment.

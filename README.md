@@ -6,42 +6,35 @@ in a timeline. Nothing is filed with the real BIR, and no real personal data is 
 
 **Practice only. This is a learning simulator, not a real government filing.**
 
-## Current milestone
+## Current implementation
 
-**M2 — TIN application CRUD, checklist, simulated approval** is implemented.
+The core learning loop through **M5 — payments, penalties, and notices** is implemented.
+M5 is awaiting the user's approval. Scenario lessons, quizzes, progress tracking,
+mistake/recovery cases, business registration, and expanded admin tools remain planned.
 
 Working now:
 
-- Student registration with username and password only
-- Login and logout
-- Student and admin roles
-- Route table with access-level and HTTP-method checks
-- Shared layout with the practice-only banner and flash messages
-- PostgreSQL schema for the full planned data model
-- Local Bootstrap 5.3.3 assets
-- Test runner with M0-M2.5 checks
-- Persona picker with three preset personas (employee, freelancer, small business owner)
-- Dashboard with persona, status, Practice TIN, simulated date, next verified deadline, and event timeline
-- Simulated date fast-forward to the next verified BIR deadline, with transaction-safe timeline event
-- TIN application drafts for employees (BIR Form 1902) and self-employed personas (BIR Form 1901)
-- Guided practice version of Form 1902 (Parts I–IV) and Form 1901 (Parts I–V), with the official field labels and BIR-only items marked as not simulated
-- Requirements checklist with required and optional documents, tooltips, and friendly validation
-- Draft edit and delete, with approved applications locked
-- Simulated approval that issues a fake `SIM-` Practice TIN, updates the profile, and logs timeline events
-- Verified BIR income-tax and percentage-tax deadlines plus TIN registration requirements in `config/tax_rules.php` (source, effective date, verified date)
+- Student registration, login, logout, and student/admin route access
+- Three fictional personas: employee, freelancer, and small business owner
+- Dashboard with persona and process status, a recommended next action, verified deadlines,
+  a timeline, and a step-by-step fast-forward explanation
+- Guided employee and self-employed TIN practice applications, requirements checklists,
+  simulated approval, and fake `SIM-` Practice TINs
+- Employee annual income tax practice and freelancer quarterly/annual income tax practice
+- Freelancer graduated-rate and eligible 8% options, plus limited non-VAT percentage-tax practice
+- Fictional full-balance practice payments, overdue notices, and applicable late surcharges
+- A student glossary and English/Tagalog explanations for tax terms
+- Official BIR rule sources, effective dates, and verification dates in `config/tax_rules.php`
+- Local Bootstrap assets and a plain PHP test runner
 
-Later milestones add tax filing, payments, notices, scenarios, quizzes, and admin tools.
+Nothing is filed with the real BIR and no money is transferred. The feature plan and
+approval status are tracked in `docs/PLAN.md`.
 
-### Setup change after M2
+### Existing database note
 
-M2.5 adds one column, `tin_applications.form_data`, for the Form 1901/1902 answers.
-If you already have a database, run this once instead of re-importing:
-
-```powershell
-php database/upgrade_m2_5.php
-```
-
-For a fresh setup, `database/schema.sql` already includes the column.
+For a database created before the guided TIN form was added in M2.5, run
+`php database/upgrade_m2_5.php` once. Fresh databases already have that column in
+`database/schema.sql`.
 
 ## Requirements
 
@@ -137,7 +130,7 @@ docs/                      PLAN.md, agent-log.md, TESTING.md
 - Changes use POST only. Showing a page uses GET.
 - All SQL uses prepared statements.
 - Output is escaped through `e()`.
-- Student profile ownership comes from the session, not from the URL (implemented in M1 and used by M2 TIN applications).
+- Student profile ownership comes from the session, not from the URL, and student records are scoped to the current profile.
 
 ## Known limitations
 
@@ -146,9 +139,9 @@ docs/                      PLAN.md, agent-log.md, TESTING.md
 - An admin resets student passwords; there is no self-service recovery.
 - Local use only.
 - No real BIR filing and no real personal data.
-- M2 does not collect the PHP 30 loose DST, does not simulate BIR review time, and does not support rejected or amended TIN applications.
-- The TIN page shows the real registration timing (10 days for employees, before business commencement for self-employed) but M2 does not reject late applications because the persona has no employment or business-start date.
-- The TIN form stores the applicant name, address, business name, and document checklist. It does not reproduce every field of BIR Forms 1901/1902.
+- The TIN practice flow does not collect the PHP 30 loose DST, simulate BIR review time, or support rejected or amended applications.
+- The TIN page shows registration timing, but the simulator does not reject late applications because personas have no employment or business-start date.
+- The TIN forms cover selected fields and checklists; they do not reproduce every field of BIR Forms 1901/1902.
 - Payments are fictional simulator actions; no bank or BIR gateway is connected. Only full payments are supported, not partial payments or overpayments.
 - Late surcharge is calculated from verified rules. Interest and compromise penalties are not calculated; the payment screen explains this limitation.
 - Freelancer tax practice uses OSD rather than itemized deductions and blocks an ineligible 8% calculation instead of simulating an automatic switch to graduated rates.

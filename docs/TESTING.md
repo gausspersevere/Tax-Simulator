@@ -588,3 +588,25 @@ omission. The payment/notice transaction and deduplication need a live PostgreSQ
 - While logged in as an admin, open `index.php?r=glossary/index`; it must show 403.
 - Confirm the page states that examples are fictional and clarifies that Practice TINs,
   notices, payments, and receipts are not real government records.
+
+## Dashboard next action and fast-forward tutorial
+
+### Browser checks
+
+| # | Setup / step | Expected result |
+|---|---|---|
+| 1 | Log in as a student who has not received a Practice TIN. Open the dashboard. | “Recommended next action” points to TIN registration and explains that a Practice TIN is needed before tax filing practice. |
+| 2 | Save a TIN draft, then reopen the dashboard. | The recommendation offers to continue the saved application. |
+| 3 | Issue the Practice TIN, then open the dashboard. | With no open notice or unpaid return, the recommendation points to Income tax. |
+| 4 | Create an unpaid filed return or an open overdue notice and reopen the dashboard. | The recommendation points to the notice first when one exists; otherwise it points to review the unpaid return. The link opens the matching owned record. |
+| 5 | Read “What is the usual practice path?” | The numbered steps describe persona, Practice TIN, filing, payment, and optional deadline practice. |
+| 6 | Read the fast-forward instructions beside the deadline control. | They explain that the date jumps directly to the day after the next verified deadline, checks filed unpaid returns due by that date, may create overdue notices, does not create a return or payment, and records the date/event in the timeline. |
+| 7 | With an unpaid return due on the next deadline, click fast-forward and accept the confirmation. | The date advances to the following day, an overdue notice is created, and the dashboard shows the new date. |
+| 8 | Fast-forward again without paying, then inspect the notice list and timeline. | The simulated date advances to the next deadline boundary; the same return does not receive a duplicate notice. The timeline records each date advance. |
+| 9 | Click fast-forward and cancel the confirmation. | The simulated date and timeline remain unchanged. |
+| 10 | Open the public landing page and README. | Neither claims that the unimplemented mistake/recovery module is available; README identifies M5 as implemented and awaiting approval and names planned modules separately. |
+
+### What could not be tested here
+
+- The local Apache and PostgreSQL browser flow was unavailable in this environment.
+- Dashboard recommendations were reviewed in source; walk the state-specific checks above in Laragon.

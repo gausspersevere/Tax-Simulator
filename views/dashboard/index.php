@@ -23,6 +23,25 @@ $eventLabels = [
     <a class="btn btn-outline-primary" href="index.php?r=persona/index">Change persona</a>
 </div>
 
+<section class="card border-primary mb-4" aria-labelledby="next-step-title">
+    <div class="card-body">
+        <p class="eyebrow mb-1">Recommended next action</p>
+        <h2 class="h4" id="next-step-title"><?= e($nextStep['title']) ?></h2>
+        <p class="text-secondary mb-3"><?= e($nextStep['description']) ?></p>
+        <a class="btn btn-primary" href="<?= e($nextStep['url']) ?>"><?= e($nextStep['button']) ?></a>
+        <details class="mt-3">
+            <summary>What is the usual practice path?</summary>
+            <ol class="small mt-2 mb-0">
+                <li>Choose a fictional persona.</li>
+                <li>Complete its TIN registration and receive a fake Practice TIN.</li>
+                <li>Prepare, preview, and file an available practice return.</li>
+                <li>Review any balance and record a fictional practice payment.</li>
+                <li>Use fast-forward when you want to explore what happens after a deadline.</li>
+            </ol>
+        </details>
+    </div>
+</section>
+
 <div class="row g-3 mb-4">
     <div class="col-lg-4">
         <div class="card h-100">
@@ -75,7 +94,10 @@ $eventLabels = [
                         <?php endforeach; ?>
                     </ul>
                     <form method="post" action="index.php?r=sim/advance" class="mt-auto">
-                        <button type="submit" class="btn btn-primary w-100">Fast-forward past this deadline</button>
+                        <button type="submit" class="btn btn-primary w-100"
+                                onclick="return confirm('Advance the simulated date to the day after this deadline? Any filed return that is still unpaid and due by then may create an overdue practice notice.');">
+                            Fast-forward past this deadline
+                        </button>
                     </form>
                 <?php endif; ?>
             </div>
@@ -115,7 +137,15 @@ $eventLabels = [
             <div class="card-body">
                 <h2 class="h5 mb-3">How this works</h2>
                 <p class="small">Every action is saved to the timeline, so you can see the effect on the persona.</p>
-                <p class="small mb-0">The fast-forward button moves the simulated date to the day after the next verified BIR deadline, so overdue returns and late surcharges can take effect. Nothing is filed with the real BIR.</p>
+                <p class="small">Fast-forward is a learning control. It does not file or pay anything. Use it after you have filed a practice return when you want to see the effect of missing a deadline.</p>
+                <ol class="small mb-3">
+                    <li>The dashboard lists the next verified deadline for this persona and tax option.</li>
+                    <li>When you fast-forward, the date jumps directly to the day after that deadline. It does not move one day at a time.</li>
+                    <li>The simulator checks filed returns that are still unpaid and due on or before the new date. It can add an overdue practice notice and show the applicable surcharge when you review payment.</li>
+                    <li>Already paid returns do not get overdue notices, and repeating the action does not create a duplicate notice for the same return.</li>
+                    <li>The new date and the advance appear in the dashboard and timeline. You can then open Notices or Payments to continue the practice flow.</li>
+                </ol>
+                <p class="small text-secondary mb-0">If you have not filed a return, advancing the date alone does not create a return or an overdue notice for one. Nothing is sent to the BIR and no real money moves.</p>
             </div>
         </div>
     </div>

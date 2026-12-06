@@ -90,6 +90,10 @@ class DashboardController extends BaseController
                 : ($incomeReturn['status'] === 'filed' ? 'text-bg-primary' : 'text-bg-warning');
         }
 
+        $openNotices = $this->notices->openForProfile((int) $profile['id']);
+        $unpaidReturns = $this->taxReturns->unpaidForProfile((int) $profile['id']);
+        $nextStep = $this->nextStep($profile, $activeTinApplication, $openNotices, $unpaidReturns);
+
         $this->render('dashboard/index', [
             'title' => 'Dashboard',
             'profile' => $profile,
@@ -103,9 +107,57 @@ class DashboardController extends BaseController
             'nextDeadlines' => $nextDeadlines,
             'verifiedOn' => $this->taxRules->verifiedOn(),
             'sources' => $this->taxRules->sources(),
-            'openNotices' => $this->notices->openForProfile((int) $profile['id']),
-            'unpaidReturns' => $this->taxReturns->unpaidForProfile((int) $profile['id']),
+            'openNotices' => $openNotices,
+            'unpaidReturns' => $unpaidReturns,
+            'nextStep' => $nextStep,
         ]);
+    }
+
+    // Recommends the next practice action from the student's saved records.
+    private function nextStep(array $profile, ?array $activeTinApplication, array $openNotices, array $unpaidReturns): array
+    {
+        if (empty($profile['practice_tin'])) {
+            if ($activeTinApplication !== null && $activeTinApplication['status'] === 'draft') {
+                return [
+                    'title' => 'Continue your TIN application',
+                    'description' => 'Your saved draft is not submitted yet. Open it, complete the practice form and checklist, then submit it for simulated approval.',
+                    'url' => 'index.php?r=tin/show&id=' . (int) $activeTinApplication['id'],
+                    'button' => 'Continue TIN application',
+                ];
+            }
+
+            return [
+                'title' => 'Register for a Practice TIN',
+                'description' => 'Tax filing practice is locked until this persona has a fake Practice TIN. Start the guided registration form and complete its checklist.',
+                'url' => 'index.php?r=tin/index',
+                'button' => 'Start TIN registration',
+            ];
+        }
+
+        if (count($openNotices) > 0) {
+            return [
+                'title' => 'Review your practice notice',
+                'description' => 'A notice needs your attention. Open it to see which return is overdue and the next practice action.',
+                'url' => 'index.php?r=notice/show&id=' . (int) $openNotices[0]['id'],
+                'button' => 'Review notice',
+            ];
+        }
+
+        if (count($unpaidReturns) > 0) {
+            return [
+                'title' => 'Review an unpaid practice return',
+                'description' => 'Choose a filed return to review its balance and any simulator surcharge before recording a fictional practice payment.',
+                'url' => 'index.php?r=payment/create&id=' . (int) $unpaidReturns[0]['id'],
+                'button' => 'Review payment',
+            ];
+        }
+
+        return [
+            'title' => 'Continue to income tax practice',
+            'description' => 'Open the tax page to prepare the return available for this persona, or review returns already filed.',
+            'url' => 'index.php?r=tax/index',
+            'button' => 'Open income tax',
+        ];
     }
 
     // Advances the simulated date and creates overdue notices atomically.

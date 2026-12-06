@@ -24,8 +24,7 @@
                     <ul class="mb-0">
                         <li>TIN registration and requirements</li>
                         <li>Income tax filing for preset personas</li>
-                        <li>Payments, deadlines, and notices</li>
-                        <li>Recovering from common mistakes</li>
+                        <li>Practice returns, deadlines, and overdue effects</li>
                     </ul>
                 </div>
             </div>
