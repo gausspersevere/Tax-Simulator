@@ -1,5 +1,29 @@
 # Testing checklist
 
+## Optional cleanup when keeping the database at M5
+
+Back up the local database before running this. It permanently removes tables for
+planned M6–M7 features and their contents. It preserves the M0–M5 tables.
+
+```powershell
+& "C:\laragon\bin\postgresql\postgresql\bin\psql.exe" -U postgres -d gp_sim -f database/cleanup_after_m5.sql
+```
+
+The script is for an existing database only. A fresh import of `database/schema.sql`
+still creates the full planned schema, including future-feature tables.
+
+Afterward, check the remaining tables with:
+
+```sql
+SELECT tablename
+FROM pg_tables
+WHERE schemaname = 'public'
+ORDER BY tablename;
+```
+
+Expected simulator tables include `users`, `personas`, `taxpayer_profiles`,
+`tin_applications`, `tax_returns`, `notices`, `payments`, and `persona_events`.
+
 ## M0 — Setup, auth, roles, guarded routes, layout
 
 ### Before browser testing

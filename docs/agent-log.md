@@ -1,5 +1,24 @@
 # Agent log
 
+## 2026-12-06 - Add optional post-M5 schema cleanup query
+
+### Decisions and changes
+
+- Added `database/cleanup_after_m5.sql` to drop only `business_registrations`,
+  `module_progress`, `quiz_attempts`, `quiz_questions`, `scenario_progress`,
+  `scenario_steps`, and `scenarios`, which are reserved for planned M6–M7 work.
+- Kept all tables used by M0–M5: users, personas, taxpayer profiles, TIN applications,
+  tax returns, notices, payments, and persona events.
+- Used an explicit transaction and no `CASCADE`, so an unexpected dependency causes
+  PostgreSQL to stop instead of silently dropping dependent objects.
+- Left `database/schema.sql` unchanged for fresh setups that need the complete schema.
+
+### Verification
+
+- `php tests/run_tests.php` and `git diff --check` were run; see session results.
+- The SQL was not run against the Laragon database because it permanently deletes
+  tables and this environment is not connected to that database. Back up first.
+
 ## 2026-12-04 - Add tax practice reset
 
 ### Decisions and changes

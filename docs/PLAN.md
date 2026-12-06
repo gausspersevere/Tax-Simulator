@@ -3,6 +3,15 @@
 **Status:** M2, M2.5, M3, and M4 implemented and approved; M5 implemented and awaiting approval.
 **Last updated:** 2026-12-06
 
+## Optional database cleanup after M5 (2026-12-06)
+
+- Added `database/cleanup_after_m5.sql` to remove the seven tables reserved for M6–M7
+  from an existing local database when the project is being kept at M5.
+- The script preserves the M0–M5 tables. It is separate from `schema.sql`, which still
+  creates the complete planned schema for a fresh setup.
+- Back up the database before running the cleanup because it permanently deletes data
+  in those future-feature tables.
+
 ## Dashboard guidance and fast-forward tutorial (2026-12-06)
 
 - Added a recommended next action based on the student's current Practice TIN, draft,
