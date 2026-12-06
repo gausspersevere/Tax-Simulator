@@ -18,6 +18,7 @@ Working now:
 - Three fictional personas: employee, freelancer, and small business owner
 - Dashboard with persona and process status, a recommended next action, verified deadlines,
   a timeline, and a step-by-step fast-forward explanation
+- Fast-forward unlocks after at least one income tax practice return is filed; a percentage-tax return alone does not unlock it
 - Guided employee and self-employed TIN practice applications, requirements checklists,
   simulated approval, and fake `SIM-` Practice TINs
 - Employee annual income tax practice and freelancer quarterly/annual income tax practice

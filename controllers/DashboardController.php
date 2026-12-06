@@ -40,7 +40,7 @@ class DashboardController extends BaseController
         $this->deadlines = new DeadlineCalculator($this->taxRules);
         $this->notices = new NoticeModel();
         $noticeService = new NoticeService($this->taxReturns, $this->notices, new PenaltyCalculator($this->taxRules), new EventLogger($this->events));
-        $this->clock = new SimClock($this->profiles, new EventLogger($this->events), $this->deadlines, $noticeService);
+        $this->clock = new SimClock($this->profiles, new EventLogger($this->events), $this->deadlines, $this->taxReturns, $noticeService);
     }
 
     // Shows the student's status, unpaid returns, notices, and timeline.
@@ -92,6 +92,7 @@ class DashboardController extends BaseController
 
         $openNotices = $this->notices->openForProfile((int) $profile['id']);
         $unpaidReturns = $this->taxReturns->unpaidForProfile((int) $profile['id']);
+        $hasFiledIncomeReturn = $this->taxReturns->hasFiledIncomeReturn((int) $profile['id']);
         $nextStep = $this->nextStep($profile, $activeTinApplication, $openNotices, $unpaidReturns);
 
         $this->render('dashboard/index', [
@@ -109,6 +110,7 @@ class DashboardController extends BaseController
             'sources' => $this->taxRules->sources(),
             'openNotices' => $openNotices,
             'unpaidReturns' => $unpaidReturns,
+            'hasFiledIncomeReturn' => $hasFiledIncomeReturn,
             'nextStep' => $nextStep,
         ]);
     }

@@ -36,7 +36,7 @@ $eventLabels = [
                 <li>Complete its TIN registration and receive a fake Practice TIN.</li>
                 <li>Prepare, preview, and file an available practice return.</li>
                 <li>Review any balance and record a fictional practice payment.</li>
-                <li>Use fast-forward when you want to explore what happens after a deadline.</li>
+                <li>After filing at least one income tax return, use fast-forward to explore what happens after a deadline.</li>
             </ol>
         </details>
     </div>
@@ -93,12 +93,19 @@ $eventLabels = [
                             </li>
                         <?php endforeach; ?>
                     </ul>
-                    <form method="post" action="index.php?r=sim/advance" class="mt-auto">
-                        <button type="submit" class="btn btn-primary w-100"
-                                onclick="return confirm('Advance the simulated date to the day after this deadline? Any filed return that is still unpaid and due by then may create an overdue practice notice.');">
-                            Fast-forward past this deadline
-                        </button>
-                    </form>
+                    <?php if ($hasFiledIncomeReturn): ?>
+                        <form method="post" action="index.php?r=sim/advance" class="mt-auto">
+                            <button type="submit" class="btn btn-primary w-100"
+                                    onclick="return confirm('Advance the simulated date to the day after this deadline? Any filed return that is still unpaid and due by then may create an overdue practice notice.');">
+                                Fast-forward past this deadline
+                            </button>
+                        </form>
+                    <?php else: ?>
+                        <div class="alert alert-info small mt-auto mb-0">
+                            Fast-forward is locked until you file your first income tax practice return. This makes the date change part of a filing and deadline exercise. Percentage-tax returns alone do not unlock it.
+                            <a class="alert-link d-block mt-2" href="index.php?r=tax/index">Go to income tax practice</a>
+                        </div>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>
@@ -137,15 +144,16 @@ $eventLabels = [
             <div class="card-body">
                 <h2 class="h5 mb-3">How this works</h2>
                 <p class="small">Every action is saved to the timeline, so you can see the effect on the persona.</p>
-                <p class="small">Fast-forward is a learning control. It does not file or pay anything. Use it after you have filed a practice return when you want to see the effect of missing a deadline.</p>
+                <p class="small">Fast-forward is a learning control. It becomes available after you file at least one income tax practice return. Filing unlocks the date exercise; fast-forward itself does not file or pay anything.</p>
                 <ol class="small mb-3">
-                    <li>The dashboard lists the next verified deadline for this persona and tax option.</li>
+                    <li>First, file an income tax practice return. A percentage-tax return by itself does not unlock fast-forward.</li>
+                    <li>The dashboard then lists the next verified deadline for this persona and tax option.</li>
                     <li>When you fast-forward, the date jumps directly to the day after that deadline. It does not move one day at a time.</li>
                     <li>The simulator checks filed returns that are still unpaid and due on or before the new date. It can add an overdue practice notice and show the applicable surcharge when you review payment.</li>
                     <li>Already paid returns do not get overdue notices, and repeating the action does not create a duplicate notice for the same return.</li>
                     <li>The new date and the advance appear in the dashboard and timeline. You can then open Notices or Payments to continue the practice flow.</li>
                 </ol>
-                <p class="small text-secondary mb-0">If you have not filed a return, advancing the date alone does not create a return or an overdue notice for one. Nothing is sent to the BIR and no real money moves.</p>
+                <p class="small text-secondary mb-0">A filed return that is not yet due will not become overdue until the simulated date passes its due date. Nothing is sent to the BIR and no real money moves.</p>
             </div>
         </div>
     </div>

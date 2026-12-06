@@ -610,3 +610,17 @@ omission. The payment/notice transaction and deduplication need a live PostgreSQ
 
 - The local Apache and PostgreSQL browser flow was unavailable in this environment.
 - Dashboard recommendations were reviewed in source; walk the state-specific checks above in Laragon.
+
+## Fast-forward requires a filed income tax return
+
+| # | Setup / step | Expected result |
+|---|---|---|
+| 1 | Use a persona with no income tax return and open the dashboard. | Fast-forward is unavailable. A message says it unlocks after an income tax practice return is filed and links to income tax practice. |
+| 2 | As that same student, send a POST to `index.php?r=sim/advance` before filing. | The date does not change, no timeline event is added, and a warning explains the prerequisite. |
+| 3 | File only a percentage-tax practice return, then reopen the dashboard and try the POST route. | Fast-forward remains locked; a percentage-tax return alone does not count. |
+| 4 | File an income tax practice return, then reopen the dashboard. | Fast-forward becomes available. A filed, paid, or amended income tax return satisfies the prerequisite. |
+| 5 | Advance the date after unlocking. | Existing deadline behavior applies: the date jumps past the next verified deadline and overdue notices are created only for filed returns still unpaid and due by the new date. |
+
+### What could not be tested here
+
+- The service guard uses a profile-scoped PostgreSQL query. Verify the locked and unlocked states against the Laragon database using the steps above.

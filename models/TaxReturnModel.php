@@ -46,6 +46,16 @@ class TaxReturnModel extends BaseModel
         return $this->fetchOne($sql, [$profileId, 'income', $taxYear]);
     }
 
+    // Checks whether the profile has filed any income tax practice return.
+    public function hasFiledIncomeReturn(int $profileId): bool
+    {
+        $sql = 'SELECT id FROM "tax_returns"
+                WHERE profile_id = ? AND tax_type = ? AND status IN (?, ?, ?)
+                LIMIT 1';
+
+        return $this->fetchOne($sql, [$profileId, 'income', 'filed', 'paid', 'amended']) !== null;
+    }
+
     // Returns a readable label for a return status.
     public function statusLabel(string $status): string
     {

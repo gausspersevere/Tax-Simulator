@@ -530,3 +530,20 @@
 - Added state-specific dashboard, fast-forward, and public feature-claim checks to
   `docs/TESTING.md`. Browser checks still require Laragon because the local app was not
   reachable from this environment.
+
+## 2026-12-06 - Require an income tax return before fast-forward
+
+### Decisions and changes
+
+- Hide the fast-forward form and explain the prerequisite until the profile has a filed
+  income tax return. Filed, paid, and amended income returns count; percentage returns
+  alone do not.
+- Enforce the same rule in `SimClock` before it starts a transaction, so a direct POST
+  cannot move the simulated date around the dashboard control.
+- No tax rules, calculations, schema, or migrations changed.
+
+### Verification
+
+- PHP lint and the automated test suite are recorded after the change.
+- Added manual checks for the locked state, percentage-only state, successful income
+  filing unlock, and server-side POST guard. These require the Laragon browser/database.

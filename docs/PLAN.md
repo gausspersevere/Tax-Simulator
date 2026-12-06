@@ -14,6 +14,16 @@
 - No tax calculations, deadlines, schema, or database migrations changed.
 - Manual checks are listed in `docs/TESTING.md`.
 
+## Require an income tax filing before fast-forward (2026-12-06)
+
+- Fast-forward is unavailable until the current profile has at least one income tax
+  practice return in filed, paid, or amended status. A percentage-tax-only return does
+  not satisfy the prerequisite.
+- Enforce the prerequisite in `SimClock` as well as the dashboard so a direct POST
+  cannot advance the date early.
+- No tax calculations, deadlines, schema, or migrations changed.
+- Added the locked/unlocked states to the dashboard tutorial and manual browser checklist.
+
 ## Tagalog translations for existing tax explanations (2026-12-04)
 
 - Added Tagalog text alongside the existing English term explanations on employee and
